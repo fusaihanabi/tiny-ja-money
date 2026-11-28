@@ -1,0 +1,114 @@
+import {
+  calculateIncludedTax,
+  calculateTax,
+  calculateTaxExclusive,
+  calculateTaxInclusive,
+  formatJapaneseAmount,
+  formatYen,
+  splitAmount,
+  tryParseYen,
+} from "./lib/index.js"
+
+const byId = (id) => document.getElementById(id)
+const amountInput = byId("amount")
+const basisInput = byId("tax-basis")
+const rateInput = byId("rate")
+const roundingInput = byId("rounding")
+const countInput = byId("count")
+const shares = byId("shares")
+
+function showError(id, message, input) {
+  const error = byId(id)
+  error.textContent = message
+  error.hidden = !message
+  if (message) input.setAttribute("aria-invalid", "true")
+  else input.removeAttribute("aria-invalid")
+}
+
+function renderNotation(amount) {
+  let units = "—"
+  let kanji = "—"
+  byId("notation-note").hidden = true
+  if (amount !== undefined) {
+    try {
+      units = formatJapaneseAmount(amount)
+      kanji = formatJapaneseAmount(amount, { digits: "kanji" })
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error
+      byId("notation-note").hidden = false
+    }
+  }
+  byId("units").textContent = units
+  byId("kanji").textContent = kanji
+}
+
+function renderTax(amount) {
+  const inclusive = basisInput.value === "gross"
+  byId("tax-result-label").textContent = inclusive ? "税抜金額" : "税込金額"
+  let tax = "—"
+  let total = "—"
+  let message = ""
+  if (amount !== undefined) {
+    const options = { rounding: roundingInput.value }
+    const rate = rateInput.value
+    try {
+      tax = formatYen((inclusive ? calculateIncludedTax : calculateTax)(amount, rate, options))
+      total = formatYen((inclusive ? calculateTaxExclusive : calculateTaxInclusive)(amount, rate, options))
+    } catch (error) {
+      if (!(error instanceof TypeError || error instanceof RangeError)) throw error
+      message = "税率は 0.08 や 0.1 のように、0 以上の半角の小数で入力してください。"
+    }
+  }
+  byId("tax").textContent = tax
+  byId("tax-total").textContent = total
+  showError("tax-error", message, rateInput)
+}
+
+function renderSplit(amount) {
+  const total = byId("split-total")
+  shares.replaceChildren()
+  total.textContent = "—"
+  showError("split-error", "", countInput)
+  if (amount === undefined) return
+  const count = countInput.valueAsNumber
+  if (!countInput.validity.valid || !Number.isInteger(count)) {
+    showError("split-error", "分割数は 1 から 24 までの整数で入力してください。", countInput)
+    return
+  }
+  const parts = splitAmount(amount, count)
+  const items = parts.map((part, index) => {
+    const item = document.createElement("li")
+    const label = document.createElement("span")
+    const value = document.createElement("strong")
+    label.className = "share-label"
+    value.className = "share-amount"
+    label.textContent = `${index + 1} 件目`
+    value.textContent = formatYen(part)
+    item.append(label, value)
+    return item
+  })
+  shares.append(...items)
+  total.textContent = formatYen(parts.reduce((sum, part) => sum + part, 0n))
+}
+
+function render() {
+  const result = tryParseYen(amountInput.value)
+  const amount = result.ok ? result.value : undefined
+  byId("parsed").textContent = result.ok ? formatYen(result.value) : "—"
+  byId("bigint").textContent = result.ok ? `${result.value}n` : ""
+  const message = result.ok ? "" : result.reason === "empty" ? "金額を入力してください。" : "12,800円 や 1万2800円 のように入力してください。"
+  showError("amount-error", message, amountInput)
+  renderNotation(amount)
+  renderTax(amount)
+  renderSplit(amount)
+}
+
+for (const input of [amountInput, rateInput, countInput]) input.addEventListener("input", render)
+for (const input of [basisInput, roundingInput]) input.addEventListener("change", render)
+for (const button of document.querySelectorAll("[data-amount]")) {
+  button.addEventListener("click", () => {
+    amountInput.value = button.dataset.amount
+    render()
+  })
+}
+render()

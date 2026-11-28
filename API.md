@@ -1,0 +1,124 @@
+# API reference
+
+All functions and types are named exports from `tiny-ja-money`. Amounts are expressed in whole yen.
+
+## Amount types
+
+```ts
+type YenAmount = bigint | number
+type YenInput = YenAmount | string
+```
+
+A `number` must be a finite safe integer within `±9,007,199,254,740,991`. It is converted exactly to `bigint` before arithmetic. A fractional or non-finite `number` raises `TypeError`. An integer `number` beyond that range raises `RangeError`. Pass a `bigint` or use `parseYen` with a string for larger amounts. Parsing, arithmetic, and decimal formatting support the magnitude range of the runtime's `BigInt` implementation.
+
+`toSafeYenNumber(value: YenAmount): number` converts an amount to a safe integer. It raises `RangeError` if the output would be outside the safe range. Native BigInt values can be serialized as decimal strings with `.toString()`.
+
+## Parsing
+
+```ts
+interface ParseYenOptions {
+  trim?: boolean
+}
+
+type ParseYenFailureReason = "empty" | "invalid_type" | "invalid_number" | "unsafe_integer" | "invalid_format"
+type ParseYenResult = { ok: true; value: bigint } | { ok: false; reason: ParseYenFailureReason }
+
+function parseYen(value: YenInput, options?: ParseYenOptions): bigint
+function tryParseYen(value: unknown, options?: ParseYenOptions): ParseYenResult
+```
+
+The grammar below applies after converting supported fullwidth characters and U+2212 (`−`) to their ordinary equivalents. `trim` defaults to `false`. Set it to `true` to apply `String.prototype.trim()` before parsing.
+
+| Component | Accepted forms |
+| --- | --- |
+| Sign | Optional `+`, `-`, `−`, `＋`, `－`, or `マイナス` before the whole amount. One enclosing pair of `()` or `（）` denotes a negative amount and replaces the sign. Zero always parses to `0n`. |
+| Currency | Optional `¥` or `￥` prefix, or `円` suffix. Each amount may carry one currency marker. |
+| Positional digits | `0`–`9` and their fullwidth equivalents can mix in a digit run. A separate kanji digit run uses `〇零一二三四五六七八九`, with either zero glyph accepted. Unseparated Arabic and kanji digits form separate grammars, so `1二` is invalid. Ungrouped whole numerals permit leading zeros. |
+| Commas | An Arabic integer can use comma groups of exactly three digits after the first one-to-three-digit group. The first group starts with a nonzero digit. Fullwidth `，` is accepted. Commas are valid only in a positional Arabic amount. |
+| Large units | `兆`, `億`, `万` appear at most once each in descending order. Each unit has an explicit coefficient from 1 to 9,999. The optional trailing group is also from 1 to 9,999. Standalone `万` and `1億10000万` fail. |
+| Small units | Inside a group, `千`, `百`, `十` appear at most once each in descending order. Each coefficient is one nonzero digit, or omitted for one. The optional positional tail must fit below the last unit. Positional segments inside groups with units start with a nonzero digit. `3千430`, `一万2千三百45`, and `三万五千` are valid. |
+
+Interior whitespace, fractions of a yen, scientific notation, daiji (`壱`, `萬`), and units `京` and above are outside the grammar.
+
+| `tryParseYen` failure | Meaning | `parseYen` error |
+| --- | --- | --- |
+| `empty` | The string is empty after optional trimming. | `TypeError` |
+| `invalid_type` | The input is outside `YenInput`. | `TypeError` |
+| `invalid_number` | The input is a fractional or non-finite `number`. | `TypeError` |
+| `unsafe_integer` | The input is an integer `number` outside the safe range. | `RangeError` |
+| `invalid_format` | The string violates the grammar. | `TypeError` |
+
+## Formatting
+
+```ts
+interface YenDisplayOptions {
+  currency?: "円" | "¥" | "￥" | "none"
+  negative?: "minus" | "parentheses"
+  zero?: "0" | "〇" | "零"
+}
+interface FormatYenOptions extends YenDisplayOptions {
+  grouping?: boolean
+}
+interface FormatJapaneseAmountOptions extends YenDisplayOptions {
+  digits?: "arabic" | "kanji"
+}
+
+function formatYen(value: YenAmount, options?: FormatYenOptions): string
+function formatJapaneseAmount(value: YenAmount, options?: FormatJapaneseAmountOptions): string
+```
+
+`formatYen` uses halfwidth digits, groups thousands with `,` by default, and appends `円`. `grouping: false` removes commas. Use `currency` to choose the suffix, either prefix symbol, or no marker. The default negative form starts with `-`. `negative: "parentheses"` wraps the complete label. `zero` defaults to `"0"` for Arabic output and `"〇"` for kanji output.
+
+`formatJapaneseAmount` produces exact groups in descending order through `兆` and omits zero groups. It defaults to Arabic digits, for example `1億2500万円`. Kanji uses `千`, `百`, `十` within each group, for example `一億二千五百万円`. Magnitudes of `10^16` yen or more raise `RangeError`. Use `formatYen` for exact decimal formatting at those magnitudes. Both functions round-trip through strict `parseYen` over their documented ranges.
+
+`Intl.NumberFormat` is suitable for locale-aware presentation. This API fixes the exact grouping positions, signs, and currency glyphs as part of the parseable format. ECMAScript leaves some of those presentation choices to the `Intl` implementation, so the formatters use fixed string rules. [ECMA-402 NumberFormat](https://tc39.es/ecma402/#sec-intl-numberformat-internal-slots)
+
+## Arithmetic, tax, and discounts
+
+```ts
+type Rate = string | { numerator: YenAmount; denominator: YenAmount }
+type RoundingMode = "floor" | "ceil" | "trunc" | "half-up" | "half-even"
+interface RoundingOptions {
+  rounding: RoundingMode
+}
+```
+
+A rate string uses an optional ASCII sign, one or more ASCII digits, and an optional decimal point followed by one or more digits. `"0.10"` and `{ numerator: 1, denominator: 10n }` are exact equivalents. Fraction denominators must be strictly positive. Rates, products, division, and rounding comparisons use BigInt arithmetic. Wrong types, malformed rate strings, and absent or invalid rounding modes raise `TypeError`. Out-of-range rates and nonpositive denominators raise `RangeError`.
+
+| Function | Formula and behavior |
+| --- | --- |
+| `addYen(left, right)` | `left + right`. |
+| `subtractYen(left, right)` | `left - right`. Use for a fixed yen discount. |
+| `multiplyYen(value, rate, options)` | `round(value × rate)`. Signed rates are allowed. |
+| `calculateTax(net, rate, options)` | `round(net × rate)`. |
+| `calculateTaxInclusive(net, rate, options)` | `net + round(net × rate)`. |
+| `calculateIncludedTax(gross, rate, options)` | `round(gross × rate / (1 + rate))`. |
+| `calculateTaxExclusive(gross, rate, options)` | `gross - calculateIncludedTax(gross, rate, options)`. |
+| `applyDiscount(value, rate, options)` | `value - round(value × rate)`. The rate must be between `0` and `1` inclusive. |
+
+All listed functions return `bigint`. Amount arguments are `YenAmount`. Tax rates must be nonnegative. A tax conversion rounds the tax component once so tax plus net always equals gross. For example, with `"0.1"` and `floor`, the tax included in `1101n` is `100n` and the derived net is `1001n`. Applying the same policy to that net yields a gross of `1101n`. Other inputs and modes can lose information in the first rounding step, so reversing a conversion can give a different value. Applications choose rates and rounding for each transaction and decide when to aggregate amounts.
+
+| Mode | Rule | `2.5` | `-2.5` | `-1.5` |
+| --- | --- | ---: | ---: | ---: |
+| `floor` | Toward negative infinity | `2` | `-3` | `-2` |
+| `ceil` | Toward positive infinity | `3` | `-2` | `-1` |
+| `trunc` | Toward zero | `2` | `-2` | `-1` |
+| `half-up` | Nearest integer, ties away from zero | `3` | `-3` | `-2` |
+| `half-even` | Nearest integer, ties to the even one | `2` | `-2` | `-2` |
+
+## Splitting and allocation
+
+```ts
+function splitAmount(value: YenAmount, count: number): bigint[]
+function allocateAmount(value: YenAmount, ratios: readonly YenAmount[]): bigint[]
+```
+
+- `splitAmount` requires a positive integer `count` within JavaScript's array-length range and raises `RangeError` outside it. Each result differs from the others by at most one yen. Extra yen go to the earliest entries. The function returns `count` entries, so choose a count suitable for the available memory.
+- `allocateAmount` requires a nonempty array of nonnegative integer weights with a positive total. To represent fractional weights, scale them to a common integer denominator. The algorithm assigns the whole-yen portion of each exact quota, distributes leftover yen to the largest fractional remainders, and resolves ties in input order. A zero weight always gets `0n`. Invalid array or weight types raise `TypeError`. Negative weights, unsafe integer weights, or a zero total raise `RangeError`.
+- Both algorithms distribute the magnitude, then restore the original sign. The result sums exactly to the original amount and preserves the input order of recipients.
+
+```ts
+splitAmount(-1000, 3) // [-334n, -333n, -333n]
+allocateAmount(2, [2, 3, 4]) // [0n, 1n, 1n]
+allocateAmount(-2, [2, 3, 4]) // [0n, -1n, -1n]
+```

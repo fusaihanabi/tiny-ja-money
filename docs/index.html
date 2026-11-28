@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="日本円の解析、万・億・兆と漢数字の表示、税額計算、均等分割を試せる tiny-ja-money のデモ。">
+  <title>tiny-ja-money｜日本円の計算デモ</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">¥</span> tiny-ja-money</a>
+      <nav class="site-nav" aria-label="ページ内の案内">
+        <a href="#demo">デモ</a>
+        <a href="#install">導入</a>
+        <a href="#api">API</a>
+        <a href="#cdn">CDN</a>
+        <a href="#related">関連ライブラリ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <h1 id="hero-heading">tiny-ja-money</h1>
+        <p class="hero-lead">日本円の解析・整形・計算</p>
+        <p>全角数字や漢数字で入力された金額を読み取り、見積書や請求書向けに整形できます。税額・割引・按分を円整数の BigInt で計算する、依存ゼロの TypeScript ライブラリです。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#demo">デモを試す</a>
+          <a class="button" href="#install">導入方法</a>
+        </div>
+      </div>
+      <pre class="code-block" tabindex="0" aria-label="日本円を解析・整形・分割するコード例"><code>import { parseYen, formatYen, splitAmount } from "tiny-ja-money"
+
+const amount = parseYen("１万２８００円")
+<span class="code-comment">// 12800n</span>
+
+formatYen(amount)       <span class="code-comment">// "12,800円"</span>
+splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</span></code></pre>
+    </section>
+
+    <section id="demo" class="page-section" aria-labelledby="demo-heading">
+      <h2 class="section-title" id="demo-heading">ライブデモ</h2>
+      <section class="amount-panel" aria-labelledby="amount-heading">
+        <div class="amount-fields">
+          <h3 id="amount-heading"><label for="amount">金額を入力</label></h3>
+          <input id="amount" type="text" value="１２，８００円" maxlength="160" spellcheck="false" autocomplete="off" aria-describedby="amount-error">
+          <div class="examples" aria-label="金額の入力例">
+            <button type="button" data-amount="１２，８００円">１２，８００円</button>
+            <button type="button" data-amount="1億2500万円">1億2500万円</button>
+            <button type="button" data-amount="三万五千円">三万五千円</button>
+            <button type="button" data-amount="-￥1,001">-￥1,001</button>
+          </div>
+          <p id="amount-error" class="error" role="status" hidden></p>
+        </div>
+        <div class="parsed">
+          <span class="parsed-label">解析結果</span>
+          <output id="parsed" for="amount">12,800円</output>
+          <code id="bigint" aria-label="BigInt の値">12800n</code>
+        </div>
+      </section>
+
+      <div class="cards">
+        <section class="card notation" aria-labelledby="notation-heading">
+          <h3 id="notation-heading">単位表記</h3>
+          <dl class="results" aria-live="polite">
+            <div><dt>万・億・兆</dt><dd id="units">1万2800円</dd></div>
+            <div><dt>漢数字</dt><dd id="kanji">一万二千八百円</dd></div>
+          </dl>
+          <p class="hint" id="notation-note" hidden>万・億・兆の表示は絶対値が 10<sup>16</sup> 円未満の金額に対応します。</p>
+        </section>
+
+        <section class="card tax" aria-labelledby="tax-heading">
+          <h3 id="tax-heading">税額計算</h3>
+          <div class="controls">
+            <label>入力金額の区分
+              <select id="tax-basis">
+                <option value="net">税抜</option>
+                <option value="gross">税込</option>
+              </select>
+            </label>
+            <label>税率（小数）
+              <input id="rate" type="text" value="0.1" inputmode="decimal" maxlength="32" autocomplete="off" aria-describedby="tax-error">
+            </label>
+            <label>税額の丸め
+              <select id="rounding">
+                <option value="floor">floor</option>
+                <option value="ceil">ceil</option>
+                <option value="trunc">trunc</option>
+                <option value="half-up">half-up</option>
+                <option value="half-even">half-even</option>
+              </select>
+            </label>
+          </div>
+          <dl class="results" aria-live="polite">
+            <div><dt>税額</dt><dd id="tax">1,280円</dd></div>
+            <div><dt id="tax-result-label">税込金額</dt><dd id="tax-total">14,080円</dd></div>
+          </dl>
+          <p id="tax-error" class="error" role="status" hidden></p>
+        </section>
+
+        <section class="card split" aria-labelledby="split-heading">
+          <div class="split-heading">
+            <h3 id="split-heading">均等分割</h3>
+            <label>分割数 <input id="count" type="number" value="3" min="1" max="24" step="1" aria-describedby="split-error"></label>
+          </div>
+          <ol id="shares" class="shares" aria-label="分割結果" aria-live="polite"></ol>
+          <dl class="results split-total">
+            <div><dt>分割後の合計</dt><dd id="split-total">12,800円</dd></div>
+          </dl>
+          <p id="split-error" class="error" role="status" hidden></p>
+        </section>
+      </div>
+      <noscript><p class="error">このデモを操作するには JavaScript を有効にしてください。</p></noscript>
+    </section>
+
+    <section id="install" class="page-section docs-layout" aria-labelledby="install-heading">
+      <div class="section-copy">
+        <h2 class="section-title" id="install-heading">インストール</h2>
+        <p>npm 公開後にインストールできます。ES2020 対応のブラウザと Node.js で使える ESM と、TypeScript 型定義を提供します。</p>
+        <p>公開前はローカルのリポジトリで <code>npm ci</code>、<code>npm run build</code>、<code>npm pack</code> を実行し、利用側のプロジェクトに生成された <code>.tgz</code> をインストールします。</p>
+      </div>
+      <pre class="code-block" tabindex="0" aria-label="npm インストールコマンド"><code>npm install tiny-ja-money</code></pre>
+    </section>
+
+    <section id="api" class="page-section" aria-labelledby="api-heading">
+      <h2 class="section-title" id="api-heading">API</h2>
+      <dl class="card api-list">
+        <div>
+          <dt><code>parseYen</code> / <code>tryParseYen</code></dt>
+          <dd>全角数字・漢数字を含む金額を <code>bigint</code> に変換。フォームでは失敗理由を返す <code>tryParseYen</code> を使えます。</dd>
+        </div>
+        <div>
+          <dt><code>formatYen</code> / <code>formatJapaneseAmount</code></dt>
+          <dd>円記号や桁区切りを選んで表示。万・億・兆や漢数字での表示は絶対値が 10<sup>16</sup> 円未満に対応します。</dd>
+        </div>
+        <div>
+          <dt><code>addYen</code> / <code>subtractYen</code> / <code>multiplyYen</code> / <code>applyDiscount</code></dt>
+          <dd>金額を加減算し、指定した率と丸め方式で比率計算や割引を行います。</dd>
+        </div>
+        <div>
+          <dt><code>calculateTax</code> / <code>calculateTaxInclusive</code> / <code>calculateIncludedTax</code> / <code>calculateTaxExclusive</code></dt>
+          <dd>税率は十進文字列か整数の分数で指定します。<code>rounding</code> で、税額を円に丸める方式を選びます。</dd>
+        </div>
+        <div>
+          <dt><code>splitAmount</code> / <code>allocateAmount</code></dt>
+          <dd>均等または指定した整数の比率で配分します。余った円も割り当て、元の合計を保ちます。</dd>
+        </div>
+        <div>
+          <dt><code>toSafeYenNumber</code></dt>
+          <dd>安全な整数の範囲を確認して <code>number</code> に変換します。</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="cdn" class="page-section docs-layout" aria-labelledby="cdn-heading">
+      <div class="section-copy">
+        <h2 class="section-title" id="cdn-heading">CDN</h2>
+        <p>npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
+        <p>jsDelivr の URL</p>
+        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.1.0/dist/index.js</code></pre>
+      </div>
+      <pre class="code-block" tabindex="0" aria-label="unpkg を使う HTML の例"><code>&lt;script type="module"&gt;
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.1.0/dist/index.js"
+
+  console.log(formatYen(parseYen("三万五千円")))
+  <span class="code-comment">// "35,000円"</span>
+&lt;/script&gt;</code></pre>
+    </section>
+
+    <section id="related" class="page-section" aria-labelledby="related-heading">
+      <h2 class="section-title" id="related-heading">関連ライブラリ</h2>
+      <p class="section-description">請求日や支払期限の表示、注文フォームの入力補助に使える Fusai Hanabi OSS のライブラリです。</p>
+      <ul class="related-grid">
+        <li class="card related-card">
+          <h3>tiny-ja-date</h3>
+          <p>日本語の日付表示、相対日付、営業日計算。</p>
+          <div class="related-links">
+            <a href="https://github.com/fusaihanabi/tiny-ja-date" aria-label="tiny-ja-date の GitHub">GitHub</a>
+            <a href="https://fusaihanabi.github.io/tiny-ja-date/" aria-label="tiny-ja-date のライブデモ">ライブデモ</a>
+          </div>
+        </li>
+        <li class="card related-card">
+          <h3>normalize-ja-input</h3>
+          <p>全角・半角、スペース、ハイフンなどの入力の表記ゆれを正規化。</p>
+          <div class="related-links">
+            <a href="https://github.com/fusaihanabi/normalize-ja-input" aria-label="normalize-ja-input の GitHub">GitHub</a>
+            <a href="https://fusaihanabi.github.io/normalize-ja-input/" aria-label="normalize-ja-input のライブデモ">ライブデモ</a>
+          </div>
+        </li>
+        <li class="card related-card">
+          <h3>ja-form-validators</h3>
+          <p>郵便番号・電話番号・フリガナなどの入力を検証。</p>
+          <div class="related-links">
+            <a href="https://github.com/fusaihanabi/ja-form-validators" aria-label="ja-form-validators の GitHub">GitHub</a>
+            <a href="https://fusaihanabi.github.io/ja-form-validators/" aria-label="ja-form-validators のライブデモ">ライブデモ</a>
+          </div>
+        </li>
+      </ul>
+      <h3 class="related-heading">開発中の関連プロジェクト</h3>
+      <ul class="related-grid related-development">
+        <li class="card related-card">
+          <h4>ja-char-check</h4>
+          <p>CSV や外部連携向けに、文字コードの互換性とバイト数を検査。</p>
+        </li>
+        <li class="card related-card">
+          <h4>ja-ime-utils</h4>
+          <p>IME の変換確定とフォーム送信を区別し、確定後の入力を処理。</p>
+        </li>
+        <li class="card related-card">
+          <h4>ja-input-mask</h4>
+          <p>IME を考慮して郵便番号・電話番号・日付などを入力欄で整形。</p>
+        </li>
+        <li class="card related-card">
+          <h4>ja-zengin-utils</h4>
+          <p>全銀カナと、総合振込の120バイト固定長レコードを扱います。</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer">
+      <span lang="en">MIT Licensed.</span>
+      <a href="https://dl.fusai-hanabi.com/">dl.fusai-hanabi.com</a>
+      <span lang="en">Built for small Japanese yen utilities.</span>
+    </div>
+  </footer>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

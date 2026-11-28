@@ -1,0 +1,31 @@
+{
+  "name": "tiny-ja-money",
+  "version": "0.1.0",
+  "description": "Tiny TypeScript utilities for parsing, formatting, and calculating Japanese yen.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.ja.md", "API.md", "CHANGELOG.md"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run build && node --test",
+    "build:demo": "tsc --declaration false --outDir docs/lib",
+    "check:package": "npm run build && node scripts/check-package.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run check:package"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fusaihanabi/tiny-ja-money.git"
+  },
+  "keywords": ["japanese", "yen", "jpy", "money", "bigint", "typescript"],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
