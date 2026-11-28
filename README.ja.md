@@ -1,6 +1,6 @@
 # tiny-ja-money
 
-[English](README.md) · [ライブデモ](#ライブデモ) · [API リファレンス](API.md) · [関連ライブラリ](#関連ライブラリ) · [変更履歴](CHANGELOG.md)
+[English](README.md) · [ライブデモ](https://fusaihanabi.github.io/tiny-ja-money/) · [API リファレンス](API.md) · [関連ライブラリ](#関連ライブラリ) · [変更履歴](CHANGELOG.md)
 
 日本円の解析・整形・計算を行う小さな TypeScript ライブラリです。Fusai Hanabi OSS シリーズの [tiny-ja-date](https://github.com/fusaihanabi/tiny-ja-date) の姉妹ライブラリです。
 
@@ -14,21 +14,21 @@ npm install tiny-ja-money
 
 名前付き ESM エクスポートと TypeScript 型定義を提供します。BigInt をサポートする ES2020 対応ブラウザと Node.js で利用でき、ランタイム依存はありません。
 
-公開前に試すには、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.1.0.tgz` を利用側のプロジェクトにインストールします。
+ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.1.1.tgz` を利用側のプロジェクトにインストールします。
 
 ### CDN からブラウザで使う
 
-npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
+`0.1.1` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
 
 ```html
 <script type="module">
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.1.0/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.1.1/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円"))) // "35,000円"
 </script>
 ```
 
-jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.1.0/dist/index.js` を指定します。
+jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.1.1/dist/index.js` を指定します。
 
 ## 使用例
 
@@ -66,7 +66,7 @@ allocateAmount(1000, [1, 2, 3]) // [167n, 333n, 500n]
 
 ## ライブデモ
 
-[デモのソース](docs/index.html)では、解析、単位表記、税額計算、均等分割を試せます。ライブラリと同じソースから生成した ESM を読み込みます。GitHub Pages の公開元は `/docs` で、公開後の URL は `https://fusaihanabi.github.io/tiny-ja-money/` です。
+[ライブデモ](https://fusaihanabi.github.io/tiny-ja-money/)では、解析、単位表記、税額計算、均等分割を試せます。GitHub Pages の公開元は `/docs` です。ライブラリと同じソースから生成した ESM を読み込みます。
 
 手元でデモを起動する場合は、次のコマンドを実行します。
 
@@ -87,13 +87,10 @@ python -m http.server 8000 --bind 127.0.0.1 --directory docs
 | `tiny-ja-date` | 日本語の日付表示、相対日付、営業日計算 | [GitHub](https://github.com/fusaihanabi/tiny-ja-date) · [ライブデモ](https://fusaihanabi.github.io/tiny-ja-date/) |
 | `normalize-ja-input` | フォーム入力の全角・半角、スペース、ハイフンなどの表記ゆれを正規化 | [GitHub](https://github.com/fusaihanabi/normalize-ja-input) · [ライブデモ](https://fusaihanabi.github.io/normalize-ja-input/) |
 | `ja-form-validators` | 郵便番号・電話番号・フリガナなどの入力を検証 | [GitHub](https://github.com/fusaihanabi/ja-form-validators) · [ライブデモ](https://fusaihanabi.github.io/ja-form-validators/) |
-
-### 開発中の関連プロジェクト
-
-- `ja-char-check` は、CSV や外部システムとの連携時に文字集合・文字コードの互換性とバイト数を検査します。
-- `ja-ime-utils` は、IME の変換確定とフォーム送信を区別し、確定後の入力を処理できます。
-- `ja-input-mask` は、日本語 IME を考慮して郵便番号・電話番号・日付などを入力欄で整形します。
-- `ja-zengin-utils` は、全銀カナを扱い、総合振込の120バイト固定長レコードを生成・解析します。
+| `ja-char-check` | CSV や外部システムとの連携時に文字コードの互換性とバイト数を検査 | [GitHub](https://github.com/fusaihanabi/ja-char-check) · [ライブデモ](https://fusaihanabi.github.io/ja-char-check/) |
+| `ja-ime-utils` | IME の変換確定とフォーム送信を区別し、確定後の入力を処理 | [GitHub](https://github.com/fusaihanabi/ja-ime-utils) · [ライブデモ](https://fusaihanabi.github.io/ja-ime-utils/) |
+| `ja-input-mask` | 日本語 IME を考慮して郵便番号・電話番号・日付などを入力欄で整形 | [GitHub](https://github.com/fusaihanabi/ja-input-mask) · [ライブデモ](https://fusaihanabi.github.io/ja-input-mask/) |
+| `ja-zengin-utils` | 全銀カナを扱い、総合振込の120バイト固定長レコードを生成・解析 | [GitHub](https://github.com/fusaihanabi/ja-zengin-utils) · [ライブデモ](https://fusaihanabi.github.io/ja-zengin-utils/) |
 
 [Fusai Hanabi OSS 公式サイト](https://dl.fusai-hanabi.com/)
 

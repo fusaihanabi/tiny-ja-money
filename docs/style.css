@@ -28,10 +28,9 @@ button, select { cursor: pointer; }
 .site-nav a { display: inline-block; padding: .45rem .6rem; font-size: .875rem; font-weight: 650; text-decoration: none; border-radius: .45rem; }
 .site-nav a:hover { background: #e8f2eb; }
 
-h1, h2, h3, h4, p, dl, dd, pre { margin: 0; }
+h1, h2, h3, p, dl, dd, pre { margin: 0; }
 h1 { font-size: clamp(2rem, 6vw, 4.3rem); line-height: 1.03; letter-spacing: -.055em; }
 h3 { font-size: 1.2rem; line-height: 1.45; }
-h4 { font-size: 1rem; line-height: 1.45; }
 code { font-family: var(--mono); }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 5vw, 4rem); padding-block: clamp(2rem, 5vw, 4.5rem); }
 .hero-copy p { margin-top: .75rem; color: var(--muted); line-height: 1.7; }
@@ -58,10 +57,9 @@ code { font-family: var(--mono); }
 .api-list > div:last-child { padding-bottom: 0; }
 .api-list dt { color: var(--green); overflow-wrap: anywhere; }
 .api-list dd { color: var(--muted); font-size: .95rem; line-height: 1.55; font-weight: 400; text-align: start; }
+.resource-link { margin-top: .9rem; }
 
-.related-grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin: 1rem 0 0; padding: 0; }
-.related-heading { margin-top: 1.7rem; }
-.related-development { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.related-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .85rem; margin: 1rem 0 0; padding: 0; }
 .related-card { display: flex; flex-direction: column; gap: .6rem; overflow-wrap: anywhere; }
 .related-card p { color: var(--muted); line-height: 1.55; }
 .related-links { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: auto; padding-top: .2rem; font-weight: 650; font-size: .875rem; }
@@ -117,7 +115,6 @@ input[aria-invalid="true"] { border-color: #a33a34; }
   .cards, .hero, .docs-layout, .api-list > div { grid-template-columns: 1fr; }
   .amount-panel { grid-template-columns: 1fr; }
   .parsed { border-left: 0; border-top: 1px solid #51736b; }
-  .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 36rem) {
@@ -132,5 +129,4 @@ input[aria-invalid="true"] { border-color: #a33a34; }
   .card, .parsed, .amount-fields { padding: 1rem; }
   .controls { grid-template-columns: 1fr 1fr; }
   .controls label:last-child { grid-column: 1 / -1; }
-  .related-grid { grid-template-columns: 1fr; }
 }

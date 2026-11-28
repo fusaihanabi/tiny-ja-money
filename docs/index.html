@@ -153,17 +153,18 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
           <dd>安全な整数の範囲を確認して <code>number</code> に変換します。</dd>
         </div>
       </dl>
+      <p class="resource-link"><a href="https://github.com/fusaihanabi/tiny-ja-money/blob/main/API.md">API リファレンス</a></p>
     </section>
 
     <section id="cdn" class="page-section docs-layout" aria-labelledby="cdn-heading">
       <div class="section-copy">
         <h2 class="section-title" id="cdn-heading">CDN</h2>
-        <p>npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
+        <p><code>0.1.1</code> の npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
         <p>jsDelivr の URL</p>
-        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.1.0/dist/index.js</code></pre>
+        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.1.1/dist/index.js</code></pre>
       </div>
       <pre class="code-block" tabindex="0" aria-label="unpkg を使う HTML の例"><code>&lt;script type="module"&gt;
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.1.0/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.1.1/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円")))
   <span class="code-comment">// "35,000円"</span>
@@ -172,7 +173,7 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
 
     <section id="related" class="page-section" aria-labelledby="related-heading">
       <h2 class="section-title" id="related-heading">関連ライブラリ</h2>
-      <p class="section-description">請求日や支払期限の表示、注文フォームの入力補助に使える Fusai Hanabi OSS のライブラリです。</p>
+      <p class="section-description">請求日や支払期限の表示、フォーム入力、外部システムとの連携に使える Fusai Hanabi OSS のライブラリです。</p>
       <ul class="related-grid">
         <li class="card related-card">
           <h3>tiny-ja-date</h3>
@@ -198,24 +199,37 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
             <a href="https://fusaihanabi.github.io/ja-form-validators/" aria-label="ja-form-validators のライブデモ">ライブデモ</a>
           </div>
         </li>
-      </ul>
-      <h3 class="related-heading">開発中の関連プロジェクト</h3>
-      <ul class="related-grid related-development">
         <li class="card related-card">
-          <h4>ja-char-check</h4>
+          <h3>ja-char-check</h3>
           <p>CSV や外部連携向けに、文字コードの互換性とバイト数を検査。</p>
+          <div class="related-links">
+            <a href="https://github.com/fusaihanabi/ja-char-check" aria-label="ja-char-check の GitHub">GitHub</a>
+            <a href="https://fusaihanabi.github.io/ja-char-check/" aria-label="ja-char-check のライブデモ">ライブデモ</a>
+          </div>
         </li>
         <li class="card related-card">
-          <h4>ja-ime-utils</h4>
+          <h3>ja-ime-utils</h3>
           <p>IME の変換確定とフォーム送信を区別し、確定後の入力を処理。</p>
+          <div class="related-links">
+            <a href="https://github.com/fusaihanabi/ja-ime-utils" aria-label="ja-ime-utils の GitHub">GitHub</a>
+            <a href="https://fusaihanabi.github.io/ja-ime-utils/" aria-label="ja-ime-utils のライブデモ">ライブデモ</a>
+          </div>
         </li>
         <li class="card related-card">
-          <h4>ja-input-mask</h4>
+          <h3>ja-input-mask</h3>
           <p>IME を考慮して郵便番号・電話番号・日付などを入力欄で整形。</p>
+          <div class="related-links">
+            <a href="https://github.com/fusaihanabi/ja-input-mask" aria-label="ja-input-mask の GitHub">GitHub</a>
+            <a href="https://fusaihanabi.github.io/ja-input-mask/" aria-label="ja-input-mask のライブデモ">ライブデモ</a>
+          </div>
         </li>
         <li class="card related-card">
-          <h4>ja-zengin-utils</h4>
+          <h3>ja-zengin-utils</h3>
           <p>全銀カナと、総合振込の120バイト固定長レコードを扱います。</p>
+          <div class="related-links">
+            <a href="https://github.com/fusaihanabi/ja-zengin-utils" aria-label="ja-zengin-utils の GitHub">GitHub</a>
+            <a href="https://fusaihanabi.github.io/ja-zengin-utils/" aria-label="ja-zengin-utils のライブデモ">ライブデモ</a>
+          </div>
         </li>
       </ul>
     </section>

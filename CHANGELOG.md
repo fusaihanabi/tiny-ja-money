@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.1 (unreleased)
+
+- Added GitHub and live demo links for `ja-char-check`, `ja-ime-utils`, `ja-input-mask`, and `ja-zengin-utils` to both READMEs and the demo.
+- Linked the public tiny-ja-money demo and API reference and updated the version in the CDN examples.
+
+## 0.1.0
 
 - Added strict whole-yen parsing with fullwidth characters, Japanese numerals through 兆, and typed failure reasons.
 - Added locale-independent yen, Japanese-unit, and kanji formatting.
