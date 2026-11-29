@@ -1,7 +1,7 @@
 import {
-  allocateAmount, calculateTaxInclusive, formatJapaneseAmount, formatYen, parseYen, splitAmount,
+  allocateAmount, calculateTaxBreakdown, calculateTaxInclusive, formatJapaneseAmount, formatYen, parseYen, splitAmount,
   toSafeYenNumber, tryParseYen,
-  type ParseYenResult, type Rate, type RoundingOptions, type SplitAmountOptions,
+  type ParseYenResult, type Rate, type RoundingOptions, type SplitAmountOptions, type TaxBreakdown, type TaxBreakdownOptions,
 } from "tiny-ja-money"
 
 const parsed: ParseYenResult = tryParseYen("１億2500万円")
@@ -11,6 +11,11 @@ const rate: Rate = { numerator: 1, denominator: 10n }
 const options: RoundingOptions = { rounding: "floor" }
 const gross: bigint = calculateTaxInclusive(amount, rate, options)
 if (formatYen(gross) !== "-14,080円") throw new Error("Unexpected tax calculation")
+const breakdownOptions: TaxBreakdownOptions = { ...options, basis: "gross" }
+const breakdown: TaxBreakdown = calculateTaxBreakdown(gross, rate, breakdownOptions)
+if (breakdown.gross !== gross || breakdown.net !== amount || breakdown.tax !== -1280n) {
+  throw new Error("Unexpected tax breakdown")
+}
 if (formatJapaneseAmount(125000000, { digits: "kanji" }) !== "一億二千五百万円") throw new Error("Unexpected kanji format")
 const splitOptions: SplitAmountOptions = { maxCount: 3 }
 const equal: bigint[] = splitAmount(1000, 3, splitOptions)

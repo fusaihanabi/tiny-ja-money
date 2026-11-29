@@ -1,8 +1,5 @@
 import {
-  calculateIncludedTax,
-  calculateTax,
-  calculateTaxExclusive,
-  calculateTaxInclusive,
+  calculateTaxBreakdown,
   formatJapaneseAmount,
   formatYen,
   splitAmount,
@@ -49,11 +46,11 @@ function renderTax(amount) {
   let total = "—"
   let message = ""
   if (amount !== undefined) {
-    const options = { rounding: roundingInput.value }
-    const rate = rateInput.value
+    const options = { basis: inclusive ? "gross" : "net", rounding: roundingInput.value }
     try {
-      tax = formatYen((inclusive ? calculateIncludedTax : calculateTax)(amount, rate, options))
-      total = formatYen((inclusive ? calculateTaxExclusive : calculateTaxInclusive)(amount, rate, options))
+      const breakdown = calculateTaxBreakdown(amount, rateInput.value, options)
+      tax = formatYen(breakdown.tax)
+      total = formatYen(inclusive ? breakdown.net : breakdown.gross)
     } catch (error) {
       if (!(error instanceof TypeError || error instanceof RangeError)) throw error
       message = "税率は 0.08 や 0.1 のように、0 以上の半角の小数で入力してください。"

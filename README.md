@@ -14,21 +14,21 @@ npm install tiny-ja-money
 
 The package supplies named ESM exports and TypeScript declarations for BigInt-capable browser and Node.js runtimes. It targets ES2020 and has zero runtime dependencies.
 
-To build from source, run `npm ci`, `npm run build`, and `npm pack` in this checkout. Install the resulting `tiny-ja-money-0.1.2.tgz` in the consuming project.
+To build from source, run `npm ci`, `npm run build`, and `npm pack` in this checkout. Install the resulting `tiny-ja-money-0.2.0.tgz` in the consuming project.
 
 ### Browser ESM via CDN
 
-Once `0.1.2` is on npm, import its ESM entry point from a `<script type="module">`. Pin the published version you want to load.
+Once `0.2.0` is on npm, import its ESM entry point from a `<script type="module">`. Pin the published version you want to load.
 
 ```html
 <script type="module">
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.1.2/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.2.0/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円"))) // "35,000円"
 </script>
 ```
 
-The equivalent jsDelivr URL is `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.1.2/dist/index.js`.
+The equivalent jsDelivr URL is `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.2.0/dist/index.js`.
 
 ## Usage
 
@@ -36,6 +36,7 @@ The equivalent jsDelivr URL is `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.1.2
 import {
   allocateAmount,
   calculateTax,
+  calculateTaxBreakdown,
   calculateTaxInclusive,
   formatJapaneseAmount,
   formatYen,
@@ -51,6 +52,8 @@ formatJapaneseAmount(125000000) // "1億2500万円"
 formatJapaneseAmount(125000000n, { digits: "kanji" }) // "一億二千五百万円"
 calculateTax(1005, "0.1", { rounding: "floor" }) // 100n
 calculateTaxInclusive(1005, "0.1", { rounding: "floor" }) // 1105n
+calculateTaxBreakdown(10, "0.1", { basis: "gross", rounding: "floor" })
+// { net: 10n, tax: 0n, gross: 10n }
 splitAmount(1000, 3, { maxCount: 1000 }) // [334n, 333n, 333n]
 allocateAmount(1000, [1, 2, 3]) // [167n, 333n, 500n]
 ```

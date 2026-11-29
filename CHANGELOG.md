@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Added `calculateTaxBreakdown` to return the net amount, tax, and gross amount together from a net or gross input.
+- Updated the demo to show tax results from the new API.
+
 ## 0.1.2 (unreleased)
 
 - Added an optional `maxCount` to `splitAmount` to limit the number of entries before allocating the result.

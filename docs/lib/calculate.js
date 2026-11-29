@@ -67,6 +67,17 @@ export function calculateTaxExclusive(value, rate, options) {
     const gross = toBigInt(value);
     return gross - taxAmount(gross, rate, options, true);
 }
+export function calculateTaxBreakdown(value, rate, options) {
+    const basis = options?.basis;
+    if (basis !== "net" && basis !== "gross")
+        throw new TypeError("Specify a valid tax basis");
+    const amount = toBigInt(value);
+    const included = basis === "gross";
+    const tax = taxAmount(amount, rate, options, included);
+    return included
+        ? { net: amount - tax, tax, gross: amount }
+        : { net: amount, tax, gross: amount + tax };
+}
 export function applyDiscount(value, rate, options) {
     const [numerator, denominator] = readRate(rate);
     if (numerator < 0n || numerator > denominator)

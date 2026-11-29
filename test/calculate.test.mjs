@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
-  addYen, applyDiscount, calculateIncludedTax, calculateTax, calculateTaxExclusive,
+  addYen, applyDiscount, calculateIncludedTax, calculateTax, calculateTaxBreakdown, calculateTaxExclusive,
   calculateTaxInclusive, multiplyYen, subtractYen,
 } from "../dist/index.js"
 
@@ -80,13 +80,48 @@ test("preserves the supplied gross even when recomputing it from net gives a dif
   assert.equal(calculateTaxInclusive(net, rate, options), 11n)
 })
 
-test("complementary tax and base totals are exact across amounts and rounding rules", () => {
+test("returns all three tax amounts from the supplied net or gross", () => {
+  assert.deepEqual(calculateTaxBreakdown(10, "0.1", { basis: "gross", rounding: "floor" }),
+    { net: 10n, tax: 0n, gross: 10n })
+  assert.deepEqual(calculateTaxBreakdown(10, "0.1", { basis: "net", rounding: "floor" }),
+    { net: 10n, tax: 1n, gross: 11n })
+  assert.deepEqual(calculateTaxBreakdown(-1101n, { numerator: 1, denominator: 10n }, { basis: "gross", rounding: "floor" }),
+    { net: -1000n, tax: -101n, gross: -1101n })
+  assert.deepEqual(calculateTaxBreakdown(0n, "0.1", { basis: "net", rounding: "ceil" }),
+    { net: 0n, tax: 0n, gross: 0n })
+})
+
+test("requires a valid tax basis and applies the existing tax input rules", () => {
+  for (const options of [undefined, null, { rounding: "floor" }, { basis: "other", rounding: "floor" }]) {
+    assert.throws(() => calculateTaxBreakdown(10, "0.1", options), { name: "TypeError", message: /tax basis/u })
+  }
+  assert.throws(() => calculateTaxBreakdown(10, "0.1", { basis: "net" }), TypeError)
+  assert.throws(() => calculateTaxBreakdown(10, "0.1", { basis: "gross", rounding: "round" }), TypeError)
+  const options = { basis: "net", rounding: "floor" }
+  assert.throws(() => calculateTaxBreakdown(10, "-0.1", options), RangeError)
+  assert.throws(() => calculateTaxBreakdown(10, "10%", options), TypeError)
+  assert.throws(() => calculateTaxBreakdown(2 ** 53, "0.1", options), RangeError)
+})
+
+test("tax breakdowns preserve their input and match the tax functions across rounding rules", () => {
   for (const rounding of ["floor", "ceil", "trunc", "half-up", "half-even"]) {
     for (let amount = -200n; amount <= 200n; amount++) {
       const rate = { numerator: 2n, denominator: 17n }
       const options = { rounding }
-      assert.equal(calculateTaxInclusive(amount, rate, options) - calculateTax(amount, rate, options), amount)
-      assert.equal(calculateTaxExclusive(amount, rate, options) + calculateIncludedTax(amount, rate, options), amount)
+      const fromNet = calculateTaxBreakdown(amount, rate, { ...options, basis: "net" })
+      const fromGross = calculateTaxBreakdown(amount, rate, { ...options, basis: "gross" })
+      assert.deepEqual(fromNet, {
+        net: amount,
+        tax: calculateTax(amount, rate, options),
+        gross: calculateTaxInclusive(amount, rate, options),
+      })
+      assert.deepEqual(fromGross, {
+        net: calculateTaxExclusive(amount, rate, options),
+        tax: calculateIncludedTax(amount, rate, options),
+        gross: amount,
+      })
+      assert.equal(fromNet.net + fromNet.tax, fromNet.gross)
+      assert.equal(fromGross.net + fromGross.tax, fromGross.gross)
     }
   }
 })

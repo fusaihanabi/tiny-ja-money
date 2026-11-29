@@ -14,27 +14,28 @@ npm install tiny-ja-money
 
 名前付き ESM エクスポートと TypeScript 型定義を提供します。BigInt をサポートする ES2020 対応ブラウザと Node.js で利用でき、ランタイム依存はありません。
 
-ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.1.2.tgz` を利用側のプロジェクトにインストールします。
+ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.2.0.tgz` を利用側のプロジェクトにインストールします。
 
 ### CDN からブラウザで使う
 
-`0.1.2` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
+`0.2.0` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
 
 ```html
 <script type="module">
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.1.2/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.2.0/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円"))) // "35,000円"
 </script>
 ```
 
-jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.1.2/dist/index.js` を指定します。
+jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.2.0/dist/index.js` を指定します。
 
 ## 使用例
 
 ```ts
 import {
   allocateAmount,
+  calculateTaxBreakdown,
   calculateTaxExclusive,
   calculateTaxInclusive,
   formatJapaneseAmount,
@@ -52,6 +53,8 @@ formatJapaneseAmount(125000000) // "1億2500万円"
 formatJapaneseAmount(125000000n, { digits: "kanji" }) // "一億二千五百万円"
 calculateTaxInclusive(1005, "0.1", { rounding: "floor" }) // 1105n
 calculateTaxExclusive(1101, "0.1", { rounding: "floor" }) // 1001n
+calculateTaxBreakdown(10, "0.1", { basis: "gross", rounding: "floor" })
+// { net: 10n, tax: 0n, gross: 10n }
 splitAmount(1000, 3, { maxCount: 1000 }) // [334n, 333n, 333n]
 allocateAmount(1000, [1, 2, 3]) // [167n, 333n, 500n]
 ```

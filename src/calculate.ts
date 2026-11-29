@@ -10,6 +10,16 @@ export interface RoundingOptions {
   rounding: RoundingMode
 }
 
+export interface TaxBreakdownOptions extends RoundingOptions {
+  basis: "net" | "gross"
+}
+
+export interface TaxBreakdown {
+  net: bigint
+  tax: bigint
+  gross: bigint
+}
+
 export function addYen(left: YenAmount, right: YenAmount): bigint {
   return toBigInt(left) + toBigInt(right)
 }
@@ -82,6 +92,17 @@ export function calculateIncludedTax(value: YenAmount, rate: Rate, options: Roun
 export function calculateTaxExclusive(value: YenAmount, rate: Rate, options: RoundingOptions): bigint {
   const gross = toBigInt(value)
   return gross - taxAmount(gross, rate, options, true)
+}
+
+export function calculateTaxBreakdown(value: YenAmount, rate: Rate, options: TaxBreakdownOptions): TaxBreakdown {
+  const basis = options?.basis
+  if (basis !== "net" && basis !== "gross") throw new TypeError("Specify a valid tax basis")
+  const amount = toBigInt(value)
+  const included = basis === "gross"
+  const tax = taxAmount(amount, rate, options, included)
+  return included
+    ? { net: amount - tax, tax, gross: amount }
+    : { net: amount, tax, gross: amount + tax }
 }
 
 export function applyDiscount(value: YenAmount, rate: Rate, options: RoundingOptions): bigint {

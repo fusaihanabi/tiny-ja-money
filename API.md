@@ -98,8 +98,6 @@ A rate string uses an optional ASCII sign, one or more ASCII digits, and an opti
 
 All listed functions return `bigint`. Amount arguments are `YenAmount`. Tax rates must be nonnegative. A tax conversion rounds the tax component once so tax plus net always equals gross. For example, with `"0.1"` and `floor`, the tax included in `1101n` is `100n` and the derived net is `1001n`. Applying the same policy to that net yields a gross of `1101n`. Other inputs and modes can lose information in the first rounding step, so reversing a conversion can give a different value. Applications choose rates and rounding for each transaction and decide when to aggregate amounts.
 
-At a rate of `"0.1"` with `floor`, a gross amount of `10n` contains `0n` of tax and yields a net amount of `10n`. Computing the gross from that net with the same policy gives `11n`. When the gross is the input, keep that amount alongside the net and included tax so the breakdown adds up to the original total.
-
 | Mode | Rule | `2.5` | `-2.5` | `-1.5` |
 | --- | --- | ---: | ---: | ---: |
 | `floor` | Toward negative infinity | `2` | `-3` | `-2` |
@@ -107,6 +105,31 @@ At a rate of `"0.1"` with `floor`, a gross amount of `10n` contains `0n` of tax 
 | `trunc` | Toward zero | `2` | `-2` | `-1` |
 | `half-up` | Nearest integer, ties away from zero | `3` | `-3` | `-2` |
 | `half-even` | Nearest integer, ties to the even one | `2` | `-2` | `-2` |
+
+### Tax breakdown
+
+```ts
+interface TaxBreakdownOptions extends RoundingOptions {
+  basis: "net" | "gross"
+}
+interface TaxBreakdown {
+  net: bigint
+  tax: bigint
+  gross: bigint
+}
+function calculateTaxBreakdown(value: YenAmount, rate: Rate, options: TaxBreakdownOptions): TaxBreakdown
+```
+
+`calculateTaxBreakdown` requires both `basis` and `rounding`. A missing or invalid `basis` raises `TypeError`. For `"net"`, the function keeps the input as `net` and adds the rounded tax to get `gross`. For `"gross"`, it keeps the input as `gross` and subtracts the rounded included tax to get `net`. It rounds tax once using the formulas above, so `net + tax === gross`, including for negative amounts.
+
+```ts
+calculateTaxBreakdown(10, "0.1", { basis: "gross", rounding: "floor" })
+// { net: 10n, tax: 0n, gross: 10n }
+calculateTaxBreakdown(10, "0.1", { basis: "net", rounding: "floor" })
+// { net: 10n, tax: 1n, gross: 11n }
+```
+
+When the gross is the input, use the returned `gross` alongside `net` and `tax` so the breakdown adds up to the original total.
 
 ## Splitting and allocation
 
