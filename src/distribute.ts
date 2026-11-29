@@ -1,9 +1,23 @@
 import { abs, toBigInt } from "./amount.js"
 import type { YenAmount } from "./amount.js"
 
-export function splitAmount(value: YenAmount, count: number): bigint[] {
-  if (!Number.isInteger(count) || count < 1 || count > 0xffff_ffff) {
+const MAX_ARRAY_LENGTH = 0xffff_ffff
+
+export interface SplitAmountOptions {
+  /** Limit the number of entries before allocating the result array. */
+  maxCount?: number
+}
+
+export function splitAmount(value: YenAmount, count: number, options: SplitAmountOptions = {}): bigint[] {
+  if (!Number.isInteger(count) || count < 1 || count > MAX_ARRAY_LENGTH) {
     throw new RangeError("Split count must be a positive array length")
+  }
+  const { maxCount } = options
+  if (maxCount !== undefined) {
+    if (!Number.isInteger(maxCount) || maxCount < 1 || maxCount > MAX_ARRAY_LENGTH) {
+      throw new RangeError("Split maxCount must be a positive array length")
+    }
+    if (count > maxCount) throw new RangeError("Split count exceeds maxCount")
   }
   const amount = toBigInt(value)
   const divisor = BigInt(count)

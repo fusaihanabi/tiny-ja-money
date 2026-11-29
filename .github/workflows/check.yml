@@ -29,5 +29,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run check:package
+      - name: Check package with npm dry-run inherited
+        run: npm run check:package
+        env:
+          npm_config_dry_run: 'true'
       - run: npm run build:demo
       - run: git diff --exit-code -- docs/lib

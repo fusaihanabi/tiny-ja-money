@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { copyFileSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -11,7 +11,8 @@ const npm = process.env.npm_execpath
 assert.ok(npm, "Run this check with npm run check:package")
 const consumer = mkdtempSync(join(dependencies, ".tiny-ja-money-package-"))
 const cache = join(consumer, "cache")
-const offline = ["--offline", "--ignore-scripts", "--cache", cache]
+// A publish dry run can pass dry-run through to this lifecycle script.
+const offline = ["--offline", "--ignore-scripts", "--no-dry-run", "--cache", cache]
 
 try {
   const report = execFileSync(process.execPath, [npm, "pack", "--json", "--pack-destination", consumer, ...offline], {
@@ -19,6 +20,8 @@ try {
     encoding: "utf8",
   })
   const [{ filename, files, size }] = JSON.parse(report)
+  const archive = join(consumer, filename)
+  assert.ok(existsSync(archive), `npm pack did not create ${archive}`)
   const paths = files.map(({ path }) => path)
   const docs = ["README.md", "README.ja.md", "API.md", "CHANGELOG.md", "LICENSE", "package.json"]
   for (const path of [...docs, "dist/index.js", "dist/index.d.ts"]) assert.ok(paths.includes(path), `Missing ${path}`)
@@ -30,7 +33,7 @@ try {
   writeFileSync(join(consumer, "package.json"), JSON.stringify({ name: "tiny-ja-money-consumer", private: true }))
   copyFileSync(join(root, "scripts", "package-consumer.mts"), join(consumer, "consumer.mts"))
   const options = { cwd: consumer, stdio: "inherit" }
-  execFileSync(process.execPath, [npm, "install", "--no-audit", "--no-fund", ...offline, join(consumer, filename)], options)
+  execFileSync(process.execPath, [npm, "install", "--no-audit", "--no-fund", ...offline, archive], options)
   const manifest = JSON.parse(readFileSync(join(consumer, "node_modules", "tiny-ja-money", "package.json"), "utf8"))
   assert.deepEqual(manifest.dependencies ?? {}, {})
   assert.equal(manifest.sideEffects, false)

@@ -68,6 +68,18 @@ test("rounds tax on the net or gross amount and computes the complementary amoun
   assert.throws(() => calculateTaxExclusive(100, "-1", floor), RangeError)
 })
 
+test("preserves the supplied gross even when recomputing it from net gives a different amount", () => {
+  const gross = 10n
+  const rate = "0.1"
+  const options = { rounding: "floor" }
+  const includedTax = calculateIncludedTax(gross, rate, options)
+  const net = calculateTaxExclusive(gross, rate, options)
+  assert.equal(includedTax, 0n)
+  assert.equal(net, 10n)
+  assert.equal(net + includedTax, gross)
+  assert.equal(calculateTaxInclusive(net, rate, options), 11n)
+})
+
 test("complementary tax and base totals are exact across amounts and rounding rules", () => {
   for (const rounding of ["floor", "ceil", "trunc", "half-up", "half-even"]) {
     for (let amount = -200n; amount <= 200n; amount++) {

@@ -98,6 +98,8 @@ A rate string uses an optional ASCII sign, one or more ASCII digits, and an opti
 
 All listed functions return `bigint`. Amount arguments are `YenAmount`. Tax rates must be nonnegative. A tax conversion rounds the tax component once so tax plus net always equals gross. For example, with `"0.1"` and `floor`, the tax included in `1101n` is `100n` and the derived net is `1001n`. Applying the same policy to that net yields a gross of `1101n`. Other inputs and modes can lose information in the first rounding step, so reversing a conversion can give a different value. Applications choose rates and rounding for each transaction and decide when to aggregate amounts.
 
+At a rate of `"0.1"` with `floor`, a gross amount of `10n` contains `0n` of tax and yields a net amount of `10n`. Computing the gross from that net with the same policy gives `11n`. When the gross is the input, keep that amount alongside the net and included tax so the breakdown adds up to the original total.
+
 | Mode | Rule | `2.5` | `-2.5` | `-1.5` |
 | --- | --- | ---: | ---: | ---: |
 | `floor` | Toward negative infinity | `2` | `-3` | `-2` |
@@ -109,16 +111,21 @@ All listed functions return `bigint`. Amount arguments are `YenAmount`. Tax rate
 ## Splitting and allocation
 
 ```ts
-function splitAmount(value: YenAmount, count: number): bigint[]
+interface SplitAmountOptions {
+  maxCount?: number
+}
+function splitAmount(value: YenAmount, count: number, options?: SplitAmountOptions): bigint[]
 function allocateAmount(value: YenAmount, ratios: readonly YenAmount[]): bigint[]
 ```
 
-- `splitAmount` requires a positive integer `count` within JavaScript's array-length range and raises `RangeError` outside it. Each result differs from the others by at most one yen. Extra yen go to the earliest entries. The function returns `count` entries, so choose a count suitable for the available memory.
+- `splitAmount` requires `count` to be an integer from 1 to 4,294,967,295 and returns that many entries. Set `maxCount` to an integer in the same range to cap the number of entries. An invalid count, an invalid limit, or a count above the limit raises `RangeError` before allocating the array. Omitting `maxCount` uses the full array-length range. Each share differs from the others by at most one yen. Extra yen go to the earliest entries.
 - `allocateAmount` requires a nonempty array of nonnegative integer weights with a positive total. To represent fractional weights, scale them to a common integer denominator. The algorithm assigns the whole-yen portion of each exact quota, distributes leftover yen to the largest fractional remainders, and resolves ties in input order. A zero weight always gets `0n`. Invalid array or weight types raise `TypeError`. Negative weights, unsafe integer weights, or a zero total raise `RangeError`.
 - Both algorithms distribute the magnitude, then restore the original sign. The result sums exactly to the original amount and preserves the input order of recipients.
 
 ```ts
 splitAmount(-1000, 3) // [-334n, -333n, -333n]
+splitAmount(1000, 3, { maxCount: 3 }) // [334n, 333n, 333n]
+splitAmount(1000, 4, { maxCount: 3 }) // throws RangeError
 allocateAmount(2, [2, 3, 4]) // [0n, 1n, 1n]
 allocateAmount(-2, [2, 3, 4]) // [0n, -1n, -1n]
 ```

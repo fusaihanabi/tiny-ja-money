@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (unreleased)
+
+- Added an optional `maxCount` to `splitAmount` to limit the number of entries before allocating the result.
+- Added a tax rounding example that shows how to preserve the original gross amount alongside its net and tax components.
+- Fixed package verification when npm's dry-run setting is inherited and added CI coverage for both settings.
+
 ## 0.1.1 (unreleased)
 
 - Added GitHub and live demo links for `ja-char-check`, `ja-ime-utils`, `ja-input-mask`, and `ja-zengin-utils` to both READMEs and the demo.

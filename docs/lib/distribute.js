@@ -1,7 +1,16 @@
 import { abs, toBigInt } from "./amount.js";
-export function splitAmount(value, count) {
-    if (!Number.isInteger(count) || count < 1 || count > 4294967295) {
+const MAX_ARRAY_LENGTH = 4294967295;
+export function splitAmount(value, count, options = {}) {
+    if (!Number.isInteger(count) || count < 1 || count > MAX_ARRAY_LENGTH) {
         throw new RangeError("Split count must be a positive array length");
+    }
+    const { maxCount } = options;
+    if (maxCount !== undefined) {
+        if (!Number.isInteger(maxCount) || maxCount < 1 || maxCount > MAX_ARRAY_LENGTH) {
+            throw new RangeError("Split maxCount must be a positive array length");
+        }
+        if (count > maxCount)
+            throw new RangeError("Split count exceeds maxCount");
     }
     const amount = toBigInt(value);
     const divisor = BigInt(count);

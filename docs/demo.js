@@ -71,11 +71,12 @@ function renderSplit(amount) {
   showError("split-error", "", countInput)
   if (amount === undefined) return
   const count = countInput.valueAsNumber
+  const maxCount = Number(countInput.max)
   if (!countInput.validity.valid || !Number.isInteger(count)) {
-    showError("split-error", "分割数は 1 から 24 までの整数で入力してください。", countInput)
+    showError("split-error", `分割数は ${countInput.min} から ${maxCount} までの整数で入力してください。`, countInput)
     return
   }
-  const parts = splitAmount(amount, count)
+  const parts = splitAmount(amount, count, { maxCount })
   const items = parts.map((part, index) => {
     const item = document.createElement("li")
     const label = document.createElement("span")

@@ -17,6 +17,17 @@ test("splits amounts equally with the signed extra yen first", () => {
   assert.throws(() => splitAmount(Infinity, 3), TypeError)
 })
 
+test("enforces an optional split limit without changing shares", () => {
+  assert.deepEqual(splitAmount(1000, 3, { maxCount: 3 }), [334n, 333n, 333n])
+  assert.deepEqual(splitAmount(-1001, 3, { maxCount: 4 }), [-334n, -334n, -333n])
+  assert.deepEqual(splitAmount(10, 1, { maxCount: 1 }), [10n])
+  assert.deepEqual(splitAmount(10, 1, { maxCount: 0xffff_ffff }), [10n])
+  assert.throws(() => splitAmount(1000, 4, { maxCount: 3 }), RangeError)
+  for (const maxCount of [0, -1, 1.5, NaN, Infinity, 2 ** 32, 3n, "3", null]) {
+    assert.throws(() => splitAmount(10, 1, { maxCount }), RangeError)
+  }
+})
+
 test("allocates by largest remainder, uses input order for ties, and preserves zero weights", () => {
   assert.deepEqual(allocateAmount(1000, [1, 2, 3]), [167n, 333n, 500n])
   assert.deepEqual(allocateAmount(2, [0, 2n, 2n, 2n]), [0n, 1n, 1n, 0n])

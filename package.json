@@ -1,6 +1,6 @@
 {
   "name": "tiny-ja-money",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Tiny TypeScript utilities for parsing, formatting, and calculating Japanese yen.",
   "type": "module",
   "sideEffects": false,
