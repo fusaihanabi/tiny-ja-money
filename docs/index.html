@@ -81,8 +81,8 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
                 <option value="gross">税込</option>
               </select>
             </label>
-            <label>税率（小数）
-              <input id="rate" type="text" value="0.1" inputmode="decimal" maxlength="32" autocomplete="off" aria-describedby="tax-error">
+            <label>税率
+              <input id="rate" type="text" value="0.1" maxlength="32" autocomplete="off" aria-describedby="tax-rate-hint tax-error">
             </label>
             <label>税額の丸め
               <select id="rounding">
@@ -99,6 +99,7 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
             <div><dt id="tax-result-label">税込金額</dt><dd id="tax-total">14,080円</dd></div>
           </dl>
           <p id="tax-error" class="error" role="status" hidden></p>
+          <p class="hint" id="tax-rate-hint">税率は 10% または 0.1 のように入力します。末尾に % がある入力はパーセント、記号のない入力は比率として扱います。</p>
           <p class="hint">税率10%・切り捨てでは、税込10円の内税は0円、税抜額は10円です。この税抜額から税込を計算すると11円になるため、明細には入力した税込額を使います。</p>
         </section>
 
@@ -177,12 +178,12 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
     <section id="cdn" class="page-section docs-layout" aria-labelledby="cdn-heading">
       <div class="section-copy">
         <h2 class="section-title" id="cdn-heading">CDN</h2>
-        <p><code>0.3.0</code> の npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
+        <p><code>0.3.1</code> の npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
         <p>jsDelivr の URL</p>
-        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.3.0/dist/index.js</code></pre>
+        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.3.1/dist/index.js</code></pre>
       </div>
       <pre class="code-block" tabindex="0" aria-label="unpkg を使う HTML の例"><code>&lt;script type="module"&gt;
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.3.0/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.3.1/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円")))
   <span class="code-comment">// "35,000円"</span>

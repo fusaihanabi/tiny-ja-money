@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (unreleased)
+
+- Added percentage and fullwidth tax rate input to the live demo.
+
 ## 0.3.0 (unreleased)
 
 - Added exact decimal string weights to `allocateAmount` and exported `AllocationWeight`.

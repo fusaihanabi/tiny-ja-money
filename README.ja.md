@@ -14,21 +14,21 @@ npm install tiny-ja-money
 
 名前付き ESM エクスポートと TypeScript 型定義を提供します。BigInt をサポートする ES2020 対応ブラウザと Node.js で利用でき、ランタイム依存はありません。
 
-ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.3.0.tgz` を利用側のプロジェクトにインストールします。
+ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.3.1.tgz` を利用側のプロジェクトにインストールします。
 
 ### CDN からブラウザで使う
 
-`0.3.0` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
+`0.3.1` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
 
 ```html
 <script type="module">
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.3.0/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.3.1/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円"))) // "35,000円"
 </script>
 ```
 
-jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.3.0/dist/index.js` を指定します。
+jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.3.1/dist/index.js` を指定します。
 
 ## 使用例
 
@@ -73,6 +73,8 @@ allocateAmount(1000, [1, "0.5", "2.50"]) // [250n, 125n, 625n]
 ## ライブデモ
 
 [ライブデモ](https://fusaihanabi.github.io/tiny-ja-money/)では、解析、単位表記、税額計算、均等分割、比率按分を試せます。「比率按分」を選び、`12.5,37.5,50` のように重みを入力してください。GitHub Pages の公開元は `/docs` です。ライブラリと同じソースから生成した ESM を読み込みます。
+
+税率欄では、`10%`、`１０％`、`0.1` のいずれでも同じ税率を試せます。コードで `calculateTaxBreakdown` を呼ぶ場合は、十進文字列の `"0.1"` を渡します。
 
 手元でデモを起動する場合は、次のコマンドを実行します。
 

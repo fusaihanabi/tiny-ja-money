@@ -6,6 +6,7 @@ import {
   splitAmount,
   tryParseYen,
 } from "./lib/index.js"
+import { parseTaxRateInput } from "./tax-rate.js"
 import { parseWeights } from "./weights.js"
 
 const byId = (id) => document.getElementById(id)
@@ -52,12 +53,13 @@ function renderTax(amount) {
   if (amount !== undefined) {
     const options = { basis: inclusive ? "gross" : "net", rounding: roundingInput.value }
     try {
-      const breakdown = calculateTaxBreakdown(amount, rateInput.value, options)
+      const rate = parseTaxRateInput(rateInput.value)
+      const breakdown = calculateTaxBreakdown(amount, rate, options)
       tax = formatYen(breakdown.tax)
       total = formatYen(inclusive ? breakdown.net : breakdown.gross)
     } catch (error) {
       if (!(error instanceof TypeError || error instanceof RangeError)) throw error
-      message = "税率は 0.08 や 0.1 のように、0 以上の半角の小数で入力してください。"
+      message = "税率は 10% や 0.1 のように、0 以上の値を入力してください。"
     }
   }
   byId("tax").textContent = tax
