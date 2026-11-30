@@ -14,21 +14,21 @@ npm install tiny-ja-money
 
 The package supplies named ESM exports and TypeScript declarations for BigInt-capable browser and Node.js runtimes. It targets ES2020 and has zero runtime dependencies.
 
-To build from source, run `npm ci`, `npm run build`, and `npm pack` in this checkout. Install the resulting `tiny-ja-money-0.2.0.tgz` in the consuming project.
+To build from source, run `npm ci`, `npm run build`, and `npm pack` in this checkout. Install the resulting `tiny-ja-money-0.2.1.tgz` in the consuming project.
 
 ### Browser ESM via CDN
 
-Once `0.2.0` is on npm, import its ESM entry point from a `<script type="module">`. Pin the published version you want to load.
+Once `0.2.1` is on npm, import its ESM entry point from a `<script type="module">`. Pin the published version you want to load.
 
 ```html
 <script type="module">
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.2.0/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.2.1/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円"))) // "35,000円"
 </script>
 ```
 
-The equivalent jsDelivr URL is `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.2.0/dist/index.js`.
+The equivalent jsDelivr URL is `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.2.1/dist/index.js`.
 
 ## Usage
 
@@ -56,6 +56,9 @@ calculateTaxBreakdown(10, "0.1", { basis: "gross", rounding: "floor" })
 // { net: 10n, tax: 0n, gross: 10n }
 splitAmount(1000, 3, { maxCount: 1000 }) // [334n, 333n, 333n]
 allocateAmount(1000, [1, 2, 3]) // [167n, 333n, 500n]
+
+// The ratio 12.5 to 37.5 to 50 is equivalent to 1 to 3 to 4.
+allocateAmount(1000, [1, 3, 4]) // [125n, 375n, 500n]
 ```
 
 ## Precision and validation
@@ -68,7 +71,7 @@ allocateAmount(1000, [1, 2, 3]) // [167n, 333n, 500n]
 
 ## Live demo
 
-Try parsing, Japanese notation, tax calculations, and equal splitting in the [live demo](https://fusaihanabi.github.io/tiny-ja-money/). GitHub Pages serves `/docs`, which contains the ESM modules built from the library source.
+Try parsing, Japanese notation, tax calculations, equal splitting, and weighted allocation in the [live demo](https://fusaihanabi.github.io/tiny-ja-money/). Select 比率按分 (weighted allocation) and enter weights such as `1,2,3`. GitHub Pages serves `/docs`, which contains the ESM modules built from the library source.
 
 To serve the demo from your checkout:
 

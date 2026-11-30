@@ -1,17 +1,21 @@
 import {
+  allocateAmount,
   calculateTaxBreakdown,
   formatJapaneseAmount,
   formatYen,
   splitAmount,
   tryParseYen,
 } from "./lib/index.js"
+import { parseWeights } from "./weights.js"
 
 const byId = (id) => document.getElementById(id)
 const amountInput = byId("amount")
 const basisInput = byId("tax-basis")
 const rateInput = byId("rate")
 const roundingInput = byId("rounding")
+const splitMode = byId("split-mode")
 const countInput = byId("count")
+const weightsInput = byId("weights")
 const shares = byId("shares")
 
 function showError(id, message, input) {
@@ -62,18 +66,36 @@ function renderTax(amount) {
 }
 
 function renderSplit(amount) {
+  const weighted = splitMode.value === "weighted"
+  byId("count-field").hidden = weighted
+  byId("weights-field").hidden = !weighted
+  const activeInput = weighted ? weightsInput : countInput
+  const inactiveInput = weighted ? countInput : weightsInput
+
   const total = byId("split-total")
   shares.replaceChildren()
   total.textContent = "—"
-  showError("split-error", "", countInput)
+  inactiveInput.removeAttribute("aria-invalid")
+  showError("split-error", "", activeInput)
   if (amount === undefined) return
-  const count = countInput.valueAsNumber
+
   const maxCount = Number(countInput.max)
-  if (!countInput.validity.valid || !Number.isInteger(count)) {
-    showError("split-error", `分割数は ${countInput.min} から ${maxCount} までの整数で入力してください。`, countInput)
-    return
+  let parts
+  if (weighted) {
+    const weights = parseWeights(weightsInput.value, maxCount)
+    if (weights === undefined) {
+      showError("split-error", `重みは ${maxCount} 個まで、0 以上の整数をカンマで区切って入力してください。少なくとも1つは1以上にしてください。`, weightsInput)
+      return
+    }
+    parts = allocateAmount(amount, weights)
+  } else {
+    const count = countInput.valueAsNumber
+    if (!countInput.validity.valid || !Number.isInteger(count)) {
+      showError("split-error", `分割数は ${countInput.min} から ${maxCount} までの整数で入力してください。`, countInput)
+      return
+    }
+    parts = splitAmount(amount, count, { maxCount })
   }
-  const parts = splitAmount(amount, count, { maxCount })
   const items = parts.map((part, index) => {
     const item = document.createElement("li")
     const label = document.createElement("span")
@@ -101,8 +123,8 @@ function render() {
   renderSplit(amount)
 }
 
-for (const input of [amountInput, rateInput, countInput]) input.addEventListener("input", render)
-for (const input of [basisInput, roundingInput]) input.addEventListener("change", render)
+for (const input of [amountInput, rateInput, countInput, weightsInput]) input.addEventListener("input", render)
+for (const input of [basisInput, roundingInput, splitMode]) input.addEventListener("change", render)
 for (const button of document.querySelectorAll("[data-amount]")) {
   button.addEventListener("click", () => {
     amountInput.value = button.dataset.amount

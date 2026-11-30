@@ -99,10 +99,11 @@ input[aria-invalid="true"] { border-color: #a33a34; }
 .amount-panel .error { color: #ffcfbc; }
 
 .split { grid-column: 1 / -1; }
-.split-heading { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.split-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; }
 .split-heading h3 { margin-bottom: 0; }
-.split-heading label { display: flex; align-items: center; gap: .6rem; }
-.split-heading input { width: 4.25rem; }
+.split-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem .85rem; }
+.split-controls label { display: grid; min-width: 0; gap: .35rem; }
+.split-controls input[type="number"] { width: 4.25rem; }
 .shares { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .45rem; list-style: none; padding: 0; margin: .85rem 0; }
 .shares li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem .7rem; background: #e8f2eb; padding: .62rem .8rem; border-radius: .45rem; }
 .share-label { color: var(--muted); font-size: .875rem; }

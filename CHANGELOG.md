@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (unreleased)
+
+- Added weighted allocation to the live demo with comma-separated integer weights.
+- Added README examples for converting fractional ratios to integer weights.
+
 ## 0.2.0 (unreleased)
 
 - Added `calculateTaxBreakdown` to return the net amount, tax, and gross amount together from a net or gross input.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="日本円の解析、万・億・兆と漢数字の表示、税額計算、均等分割を試せる tiny-ja-money のデモ。">
+  <meta name="description" content="日本円の解析、万・億・兆と漢数字の表示、税額計算、均等分割、比率按分を試せる tiny-ja-money のデモ。">
   <title>tiny-ja-money｜日本円の計算デモ</title>
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -104,12 +104,25 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
 
         <section class="card split" aria-labelledby="split-heading">
           <div class="split-heading">
-            <h3 id="split-heading">均等分割</h3>
-            <label>分割数 <input id="count" type="number" value="3" min="1" max="24" step="1" aria-describedby="split-error"></label>
+            <h3 id="split-heading">金額の分割・按分</h3>
+            <div class="split-controls">
+              <label>方式
+                <select id="split-mode">
+                  <option value="equal">均等分割</option>
+                  <option value="weighted">比率按分</option>
+                </select>
+              </label>
+              <label id="count-field">分割数
+                <input id="count" type="number" value="3" min="1" max="24" step="1" aria-describedby="split-error">
+              </label>
+              <label id="weights-field" hidden>重み（カンマ区切り）
+                <input id="weights" type="text" value="1,2,3" spellcheck="false" autocomplete="off" aria-describedby="split-error">
+              </label>
+            </div>
           </div>
-          <ol id="shares" class="shares" aria-label="分割結果" aria-live="polite"></ol>
+          <ol id="shares" class="shares" aria-label="配分結果" aria-live="polite"></ol>
           <dl class="results split-total">
-            <div><dt>分割後の合計</dt><dd id="split-total">12,800円</dd></div>
+            <div><dt>配分後の合計</dt><dd id="split-total">12,800円</dd></div>
           </dl>
           <p id="split-error" class="error" role="status" hidden></p>
         </section>
@@ -164,12 +177,12 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
     <section id="cdn" class="page-section docs-layout" aria-labelledby="cdn-heading">
       <div class="section-copy">
         <h2 class="section-title" id="cdn-heading">CDN</h2>
-        <p><code>0.2.0</code> の npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
+        <p><code>0.2.1</code> の npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
         <p>jsDelivr の URL</p>
-        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.2.0/dist/index.js</code></pre>
+        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.2.1/dist/index.js</code></pre>
       </div>
       <pre class="code-block" tabindex="0" aria-label="unpkg を使う HTML の例"><code>&lt;script type="module"&gt;
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.2.0/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.2.1/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円")))
   <span class="code-comment">// "35,000円"</span>
