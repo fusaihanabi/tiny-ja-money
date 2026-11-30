@@ -1,12 +1,13 @@
 import {
   allocateAmount,
+  calculateDiscountBreakdown,
   calculateTaxBreakdown,
   formatJapaneseAmount,
   formatYen,
   splitAmount,
   tryParseYen,
 } from "./lib/index.js"
-import { parseTaxRateInput } from "./tax-rate.js"
+import { parseRateInput } from "./rate.js"
 import { parseWeights } from "./weights.js"
 
 const byId = (id) => document.getElementById(id)
@@ -14,6 +15,8 @@ const amountInput = byId("amount")
 const basisInput = byId("tax-basis")
 const rateInput = byId("rate")
 const roundingInput = byId("rounding")
+const discountRateInput = byId("discount-rate")
+const discountRoundingInput = byId("discount-rounding")
 const splitMode = byId("split-mode")
 const countInput = byId("count")
 const weightsInput = byId("weights")
@@ -53,7 +56,7 @@ function renderTax(amount) {
   if (amount !== undefined) {
     const options = { basis: inclusive ? "gross" : "net", rounding: roundingInput.value }
     try {
-      const rate = parseTaxRateInput(rateInput.value)
+      const rate = parseRateInput(rateInput.value)
       const breakdown = calculateTaxBreakdown(amount, rate, options)
       tax = formatYen(breakdown.tax)
       total = formatYen(inclusive ? breakdown.net : breakdown.gross)
@@ -65,6 +68,30 @@ function renderTax(amount) {
   byId("tax").textContent = tax
   byId("tax-total").textContent = total
   showError("tax-error", message, rateInput)
+}
+
+function renderDiscount(amount) {
+  let original = "—"
+  let discount = "—"
+  let discounted = "—"
+  let message = ""
+  if (amount !== undefined) {
+    const options = { rounding: discountRoundingInput.value }
+    try {
+      const rate = parseRateInput(discountRateInput.value)
+      const breakdown = calculateDiscountBreakdown(amount, rate, options)
+      original = formatYen(breakdown.original)
+      discount = formatYen(breakdown.discount)
+      discounted = formatYen(breakdown.discounted)
+    } catch (error) {
+      if (!(error instanceof TypeError || error instanceof RangeError)) throw error
+      message = "割引率は 10% や 0.1 のように、0% から 100% までの値を入力してください。"
+    }
+  }
+  byId("discount-original").textContent = original
+  byId("discount-amount").textContent = discount
+  byId("discount-total").textContent = discounted
+  showError("discount-error", message, discountRateInput)
 }
 
 function renderSplit(amount) {
@@ -125,11 +152,16 @@ function render() {
   showError("amount-error", message, amountInput)
   renderNotation(amount)
   renderTax(amount)
+  renderDiscount(amount)
   renderSplit(amount)
 }
 
-for (const input of [amountInput, rateInput, countInput, weightsInput]) input.addEventListener("input", render)
-for (const input of [basisInput, roundingInput, splitMode]) input.addEventListener("change", render)
+for (const input of [amountInput, rateInput, discountRateInput, countInput, weightsInput]) {
+  input.addEventListener("input", render)
+}
+for (const input of [basisInput, roundingInput, discountRoundingInput, splitMode]) {
+  input.addEventListener("change", render)
+}
 for (const button of document.querySelectorAll("[data-amount]")) {
   button.addEventListener("click", () => {
     amountInput.value = button.dataset.amount

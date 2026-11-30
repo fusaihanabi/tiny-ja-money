@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- Added `calculateDiscountBreakdown` and `DiscountBreakdown` for the original amount, rounded discount, and final amount.
+- Added a discount calculator to the live demo with percentage input and all five rounding modes.
+
 ## 0.3.1 (unreleased)
 
 - Added percentage and fullwidth tax rate input to the live demo.

@@ -131,6 +131,26 @@ calculateTaxBreakdown(10, "0.1", { basis: "net", rounding: "floor" })
 
 When the gross is the input, use the returned `gross` alongside `net` and `tax` so the breakdown adds up to the original total.
 
+### Discount breakdown
+
+```ts
+interface DiscountBreakdown {
+  original: bigint
+  discount: bigint
+  discounted: bigint
+}
+function calculateDiscountBreakdown(value: YenAmount, rate: Rate, options: RoundingOptions): DiscountBreakdown
+```
+
+`calculateDiscountBreakdown` accepts rates from `0` to `1` inclusive and requires a rounding mode. It rounds the discount amount once and subtracts it from the original. The result satisfies `original - discount === discounted` for positive and negative amounts. `applyDiscount` returns the same `discounted` amount.
+
+```ts
+calculateDiscountBreakdown(999, "0.1", { rounding: "floor" })
+// { original: 999n, discount: 99n, discounted: 900n }
+calculateDiscountBreakdown(-999, "0.1", { rounding: "floor" })
+// { original: -999n, discount: -100n, discounted: -899n }
+```
+
 ## Splitting and allocation
 
 ```ts

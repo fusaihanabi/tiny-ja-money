@@ -21,6 +21,12 @@ export interface TaxBreakdown {
   gross: bigint
 }
 
+export interface DiscountBreakdown {
+  original: bigint
+  discount: bigint
+  discounted: bigint
+}
+
 export function addYen(left: YenAmount, right: YenAmount): bigint {
   return toBigInt(left) + toBigInt(right)
 }
@@ -107,9 +113,14 @@ export function calculateTaxBreakdown(value: YenAmount, rate: Rate, options: Tax
     : { net: amount, tax, gross: amount + tax }
 }
 
-export function applyDiscount(value: YenAmount, rate: Rate, options: RoundingOptions): bigint {
+export function calculateDiscountBreakdown(value: YenAmount, rate: Rate, options: RoundingOptions): DiscountBreakdown {
   const [numerator, denominator] = readRate(rate)
   if (numerator < 0n || numerator > denominator) throw new RangeError("Discount rate must be between 0 and 1")
-  const amount = toBigInt(value)
-  return amount - roundDivision(amount * numerator, denominator, options)
+  const original = toBigInt(value)
+  const discount = roundDivision(original * numerator, denominator, options)
+  return { original, discount, discounted: original - discount }
+}
+
+export function applyDiscount(value: YenAmount, rate: Rate, options: RoundingOptions): bigint {
+  return calculateDiscountBreakdown(value, rate, options).discounted
 }

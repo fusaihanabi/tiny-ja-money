@@ -80,10 +80,14 @@ export function calculateTaxBreakdown(value, rate, options) {
         ? { net: amount - tax, tax, gross: amount }
         : { net: amount, tax, gross: amount + tax };
 }
-export function applyDiscount(value, rate, options) {
+export function calculateDiscountBreakdown(value, rate, options) {
     const [numerator, denominator] = readRate(rate);
     if (numerator < 0n || numerator > denominator)
         throw new RangeError("Discount rate must be between 0 and 1");
-    const amount = toBigInt(value);
-    return amount - roundDivision(amount * numerator, denominator, options);
+    const original = toBigInt(value);
+    const discount = roundDivision(original * numerator, denominator, options);
+    return { original, discount, discounted: original - discount };
+}
+export function applyDiscount(value, rate, options) {
+    return calculateDiscountBreakdown(value, rate, options).discounted;
 }

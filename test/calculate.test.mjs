@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
-  addYen, applyDiscount, calculateIncludedTax, calculateTax, calculateTaxBreakdown, calculateTaxExclusive,
-  calculateTaxInclusive, multiplyYen, subtractYen,
+  addYen, applyDiscount, calculateDiscountBreakdown, calculateIncludedTax, calculateTax,
+  calculateTaxBreakdown, calculateTaxExclusive, calculateTaxInclusive, multiplyYen, subtractYen,
 } from "../dist/index.js"
 
 test("adds and subtracts mixed integer types without losing precision", () => {
@@ -136,4 +136,36 @@ test("supports fixed and proportional discounts, with explicit rounding of the d
   assert.equal(applyDiscount(999, "1", floor), 0n)
   assert.throws(() => applyDiscount(999, "1.001", floor), RangeError)
   assert.throws(() => applyDiscount(999, "-0.001", floor), RangeError)
+})
+
+test("returns the original, rounded discount, and final amount at the discount boundaries", () => {
+  const options = { rounding: "floor" }
+  assert.deepEqual(calculateDiscountBreakdown(999, "0", options), { original: 999n, discount: 0n, discounted: 999n })
+  assert.deepEqual(calculateDiscountBreakdown(999, "1", options), { original: 999n, discount: 999n, discounted: 0n })
+  assert.deepEqual(calculateDiscountBreakdown(999, "0.1", options), { original: 999n, discount: 99n, discounted: 900n })
+  assert.deepEqual(calculateDiscountBreakdown(-999n, "0.1", options), { original: -999n, discount: -100n, discounted: -899n })
+})
+
+test("matches applyDiscount and preserves the difference for every rounding mode", () => {
+  const rate = { numerator: 1n, denominator: 10n }
+  for (const [rounding, positive, negative] of [
+    ["floor", 4n, -5n], ["ceil", 5n, -4n], ["trunc", 4n, -4n],
+    ["half-up", 5n, -5n], ["half-even", 4n, -4n],
+  ]) {
+    const options = { rounding }
+    for (const [original, discount] of [[45n, positive], [-45n, negative]]) {
+      const breakdown = calculateDiscountBreakdown(original, rate, options)
+      assert.deepEqual(breakdown, { original, discount, discounted: original - discount })
+      assert.equal(breakdown.discounted, applyDiscount(original, rate, options))
+    }
+  }
+})
+
+test("rejects malformed and out-of-range discount rates and requires rounding", () => {
+  const options = { rounding: "floor" }
+  for (const rate of ["-0.001", "1.001", { numerator: 2n, denominator: 1n }]) {
+    assert.throws(() => calculateDiscountBreakdown(999, rate, options), RangeError)
+  }
+  assert.throws(() => calculateDiscountBreakdown(999, "10%", options), TypeError)
+  assert.throws(() => calculateDiscountBreakdown(999, "0.1"), TypeError)
 })

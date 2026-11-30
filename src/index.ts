@@ -7,6 +7,7 @@ export type { FormatJapaneseAmountOptions, FormatYenOptions, YenDisplayOptions }
 export {
   addYen,
   applyDiscount,
+  calculateDiscountBreakdown,
   calculateIncludedTax,
   calculateTax,
   calculateTaxBreakdown,
@@ -15,6 +16,8 @@ export {
   multiplyYen,
   subtractYen,
 } from "./calculate.js"
-export type { Rate, RoundingMode, RoundingOptions, TaxBreakdown, TaxBreakdownOptions } from "./calculate.js"
+export type {
+  DiscountBreakdown, Rate, RoundingMode, RoundingOptions, TaxBreakdown, TaxBreakdownOptions,
+} from "./calculate.js"
 export { allocateAmount, splitAmount } from "./distribute.js"
 export type { AllocationWeight, SplitAmountOptions } from "./distribute.js"

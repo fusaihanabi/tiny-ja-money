@@ -1,7 +1,7 @@
 import { abs } from "./lib/amount.js"
 import { parseAsciiDecimal } from "./lib/decimal.js"
 
-export function parseTaxRateInput(value) {
+export function parseRateInput(value) {
   const text = value.trim().replace(/[０-９．＋－％]/gu, (character) => String.fromCharCode(character.charCodeAt(0) - 0xfee0))
   if (!text.endsWith("%")) return text
 
