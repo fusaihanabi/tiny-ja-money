@@ -1,5 +1,6 @@
 import { abs, toBigInt } from "./amount.js"
 import type { YenAmount } from "./amount.js"
+import { parseAsciiDecimal } from "./decimal.js"
 
 /** Use decimal text such as "0.1", or a fraction with a positive denominator. */
 export type Rate = string | { numerator: YenAmount; denominator: YenAmount }
@@ -30,9 +31,10 @@ export function subtractYen(left: YenAmount, right: YenAmount): bigint {
 
 function readRate(rate: Rate): [bigint, bigint] {
   if (typeof rate === "string") {
-    if (!/^[+-]?[0-9]+(?:\.[0-9]+)?$/u.test(rate)) throw new TypeError("Expected an ASCII decimal rate")
-    const [integer, fraction = ""] = rate.split(".")
-    return [BigInt(integer + fraction), 10n ** BigInt(fraction.length)]
+    const parts = parseAsciiDecimal(rate)
+    if (parts === undefined) throw new TypeError("Expected an ASCII decimal rate")
+    const [numerator, scale] = parts
+    return [numerator, 10n ** BigInt(scale)]
   }
   if (rate === null || typeof rate !== "object") throw new TypeError("Expected a decimal string or fraction rate")
   const numerator = toBigInt(rate.numerator)

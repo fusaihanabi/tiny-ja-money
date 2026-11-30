@@ -1,4 +1,5 @@
 import { abs, toBigInt } from "./amount.js";
+import { parseAsciiDecimal } from "./decimal.js";
 export function addYen(left, right) {
     return toBigInt(left) + toBigInt(right);
 }
@@ -7,10 +8,11 @@ export function subtractYen(left, right) {
 }
 function readRate(rate) {
     if (typeof rate === "string") {
-        if (!/^[+-]?[0-9]+(?:\.[0-9]+)?$/u.test(rate))
+        const parts = parseAsciiDecimal(rate);
+        if (parts === undefined)
             throw new TypeError("Expected an ASCII decimal rate");
-        const [integer, fraction = ""] = rate.split(".");
-        return [BigInt(integer + fraction), 10n ** BigInt(fraction.length)];
+        const [numerator, scale] = parts;
+        return [numerator, 10n ** BigInt(scale)];
     }
     if (rate === null || typeof rate !== "object")
         throw new TypeError("Expected a decimal string or fraction rate");

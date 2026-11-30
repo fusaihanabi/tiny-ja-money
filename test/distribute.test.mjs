@@ -37,15 +37,26 @@ test("allocates by largest remainder, uses input order for ties, and preserves z
   assert.deepEqual(allocateAmount(1, [10n ** 30n, 10n ** 30n + 1n]), [0n, 1n])
 })
 
+test("allocates using exact decimal, number, and bigint weights", () => {
+  assert.deepEqual(allocateAmount(1000, ["12.5", "37.5", "50"]), [125n, 375n, 500n])
+  assert.deepEqual(allocateAmount(1000, [1, "0.5", "2.50"]), [250n, 125n, 625n])
+  assert.deepEqual(allocateAmount(1000, [1n, "+0.50", "2.5"]), [250n, 125n, 625n])
+  assert.deepEqual(allocateAmount(-2, ["0", "0.1", "0.10", "0.100"]), [0n, -1n, -1n, 0n])
+  assert.deepEqual(allocateAmount(1, ["0.10000000000000000001", "0.10000000000000000002"]), [0n, 1n])
+})
+
 test("validates allocation weights without mutating the input", () => {
-  const ratios = Object.freeze([1n, 2, 3n])
+  const ratios = Object.freeze(["1.0", 2, 3n])
   assert.deepEqual(allocateAmount(11, ratios), [2n, 4n, 5n])
-  assert.deepEqual(ratios, [1n, 2, 3n])
-  for (const values of [[], [0n, 0], [1, -1], [2 ** 53]]) {
+  assert.deepEqual(ratios, ["1.0", 2, 3n])
+  for (const values of [[], [0n, "-0.00"], [1, -1], [1, "-0.5"], [2 ** 53]]) {
     assert.throws(() => allocateAmount(0n, values), RangeError)
   }
-  for (const values of [null, [NaN], [1.5], ["1"], new Array(2)]) {
+  for (const values of [null, [NaN], [1.5], new Array(2)]) {
     assert.throws(() => allocateAmount(0n, values), TypeError)
+  }
+  for (const weight of ["", " 1 ", "1\n", ".5", "1.", "1e-1", "12.5%", "１２．５"]) {
+    assert.throws(() => allocateAmount(100, [weight]), TypeError, JSON.stringify(weight))
   }
 })
 

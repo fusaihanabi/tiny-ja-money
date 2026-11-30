@@ -82,12 +82,15 @@ function renderSplit(amount) {
   const maxCount = Number(countInput.max)
   let parts
   if (weighted) {
-    const weights = parseWeights(weightsInput.value, maxCount)
-    if (weights === undefined) {
-      showError("split-error", `重みは ${maxCount} 個まで、0 以上の整数をカンマで区切って入力してください。少なくとも1つは1以上にしてください。`, weightsInput)
+    try {
+      const weights = parseWeights(weightsInput.value, maxCount)
+      parts = allocateAmount(amount, weights)
+    } catch (error) {
+      if (!(error instanceof TypeError || error instanceof RangeError)) throw error
+      const message = `重みは0以上の数を ${maxCount} 個までカンマで区切ってください。例は 12.5,37.5,50 です。少なくとも1つは0より大きい数にしてください。`
+      showError("split-error", message, weightsInput)
       return
     }
-    parts = allocateAmount(amount, weights)
   } else {
     const count = countInput.valueAsNumber
     if (!countInput.validity.valid || !Number.isInteger(count)) {

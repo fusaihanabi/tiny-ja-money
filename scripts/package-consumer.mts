@@ -1,7 +1,8 @@
 import {
   allocateAmount, calculateTaxBreakdown, calculateTaxInclusive, formatJapaneseAmount, formatYen, parseYen, splitAmount,
   toSafeYenNumber, tryParseYen,
-  type ParseYenResult, type Rate, type RoundingOptions, type SplitAmountOptions, type TaxBreakdown, type TaxBreakdownOptions,
+  type AllocationWeight, type ParseYenResult, type Rate, type RoundingOptions, type SplitAmountOptions,
+  type TaxBreakdown, type TaxBreakdownOptions,
 } from "tiny-ja-money"
 
 const parsed: ParseYenResult = tryParseYen("１億2500万円")
@@ -21,5 +22,8 @@ const splitOptions: SplitAmountOptions = { maxCount: 3 }
 const equal: bigint[] = splitAmount(1000, 3, splitOptions)
 const weighted: bigint[] = allocateAmount(1000, [1, 2n, 3])
 if (equal.join() !== "334,333,333" || weighted.join() !== "167,333,500") throw new Error("Unexpected allocation")
+const decimalWeights: readonly AllocationWeight[] = [1, "0.5", "2.50"]
+const decimalShares = allocateAmount(1000, decimalWeights)
+if (decimalShares.join() !== "250,125,625") throw new Error("Unexpected decimal allocation")
 const converted: number = toSafeYenNumber(9007199254740991n)
 if (converted !== Number.MAX_SAFE_INTEGER) throw new Error("Unexpected safe-number conversion")

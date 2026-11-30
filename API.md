@@ -138,11 +138,12 @@ interface SplitAmountOptions {
   maxCount?: number
 }
 function splitAmount(value: YenAmount, count: number, options?: SplitAmountOptions): bigint[]
-function allocateAmount(value: YenAmount, ratios: readonly YenAmount[]): bigint[]
+type AllocationWeight = YenAmount | string
+function allocateAmount(value: YenAmount, ratios: readonly AllocationWeight[]): bigint[]
 ```
 
 - `splitAmount` requires `count` to be an integer from 1 to 4,294,967,295 and returns that many entries. Set `maxCount` to an integer in the same range to cap the number of entries. An invalid count, an invalid limit, or a count above the limit raises `RangeError` before allocating the array. Omitting `maxCount` uses the full array-length range. Each share differs from the others by at most one yen. Extra yen go to the earliest entries.
-- `allocateAmount` requires a nonempty array of nonnegative integer weights with a positive total. To represent fractional weights, scale them to a common integer denominator. The algorithm assigns the whole-yen portion of each exact quota, distributes leftover yen to the largest fractional remainders, and resolves ties in input order. A zero weight always gets `0n`. Invalid array or weight types raise `TypeError`. Negative weights, unsafe integer weights, or a zero total raise `RangeError`.
+- `allocateAmount` requires a nonempty array of nonnegative weights with a positive total. An array can mix safe integer `number` values, `bigint` values, and strings that follow the ASCII decimal syntax for rates above. The function scales the weights to a common decimal precision using BigInt. It assigns the whole-yen portion of each exact quota, distributes leftover yen to the largest fractional remainders, and resolves ties in input order. A zero weight always gets `0n`. Invalid array or weight types, fractional `number` weights, and malformed strings raise `TypeError`. Negative weights, unsafe integer weights, and a zero total raise `RangeError`.
 - Both algorithms distribute the magnitude, then restore the original sign. The result sums exactly to the original amount and preserves the input order of recipients.
 
 ```ts
@@ -151,4 +152,6 @@ splitAmount(1000, 3, { maxCount: 3 }) // [334n, 333n, 333n]
 splitAmount(1000, 4, { maxCount: 3 }) // throws RangeError
 allocateAmount(2, [2, 3, 4]) // [0n, 1n, 1n]
 allocateAmount(-2, [2, 3, 4]) // [0n, -1n, -1n]
+allocateAmount(1000, ["12.5", "37.5", "50"]) // [125n, 375n, 500n]
+allocateAmount(1000, [1, "0.5", "2.50"]) // [250n, 125n, 625n]
 ```

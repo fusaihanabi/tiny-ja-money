@@ -17,4 +17,4 @@ export {
 } from "./calculate.js"
 export type { Rate, RoundingMode, RoundingOptions, TaxBreakdown, TaxBreakdownOptions } from "./calculate.js"
 export { allocateAmount, splitAmount } from "./distribute.js"
-export type { SplitAmountOptions } from "./distribute.js"
+export type { AllocationWeight, SplitAmountOptions } from "./distribute.js"

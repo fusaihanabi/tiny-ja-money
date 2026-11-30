@@ -115,7 +115,7 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
               <label id="count-field">分割数
                 <input id="count" type="number" value="3" min="1" max="24" step="1" aria-describedby="split-error">
               </label>
-              <label id="weights-field" hidden>重み（カンマ区切り）
+              <label id="weights-field" hidden>重み（小数可・カンマ区切り）
                 <input id="weights" type="text" value="1,2,3" spellcheck="false" autocomplete="off" aria-describedby="split-error">
               </label>
             </div>
@@ -164,7 +164,7 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
         </div>
         <div>
           <dt><code>splitAmount</code> / <code>allocateAmount</code></dt>
-          <dd>均等または指定した整数の比率で配分します。余った円も割り当て、元の合計を保ちます。</dd>
+          <dd>均等分割や、整数・十進文字列の重みによる比率按分ができます。余った円も割り当て、元の合計を保ちます。</dd>
         </div>
         <div>
           <dt><code>toSafeYenNumber</code></dt>
@@ -177,12 +177,12 @@ splitAmount(amount, 3)  <span class="code-comment">// [4267n, 4267n, 4266n]</spa
     <section id="cdn" class="page-section docs-layout" aria-labelledby="cdn-heading">
       <div class="section-copy">
         <h2 class="section-title" id="cdn-heading">CDN</h2>
-        <p><code>0.2.1</code> の npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
+        <p><code>0.3.0</code> の npm 公開後は、unpkg または jsDelivr からブラウザで ESM を直接読み込めます。使う公開版のバージョンを URL に指定します。</p>
         <p>jsDelivr の URL</p>
-        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.2.1/dist/index.js</code></pre>
+        <pre class="code-block" tabindex="0" aria-label="jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/tiny-ja-money@0.3.0/dist/index.js</code></pre>
       </div>
       <pre class="code-block" tabindex="0" aria-label="unpkg を使う HTML の例"><code>&lt;script type="module"&gt;
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.2.1/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.3.0/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円")))
   <span class="code-comment">// "35,000円"</span>

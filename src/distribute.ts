@@ -1,5 +1,6 @@
 import { abs, toBigInt } from "./amount.js"
 import type { YenAmount } from "./amount.js"
+import { parseAsciiDecimal } from "./decimal.js"
 
 const MAX_ARRAY_LENGTH = 0xffff_ffff
 
@@ -28,16 +29,32 @@ export function splitAmount(value: YenAmount, count: number, options: SplitAmoun
   return Array.from({ length: count }, (_, index) => index < extraShares ? share + step : share)
 }
 
-export function allocateAmount(value: YenAmount, ratios: readonly YenAmount[]): bigint[] {
+/** A nonnegative safe integer, bigint, or ASCII decimal string. */
+export type AllocationWeight = YenAmount | string
+
+export function allocateAmount(value: YenAmount, ratios: readonly AllocationWeight[]): bigint[] {
   const amount = toBigInt(value)
-  if (!Array.isArray(ratios)) throw new TypeError("Expected an array of integer weights")
+  if (!Array.isArray(ratios)) throw new TypeError("Expected an array of allocation weights")
   const weights: bigint[] = []
-  let totalWeight = 0n
+  const scales: number[] = []
+  let maxScale = 0
   for (const ratio of ratios) {
-    const weight = toBigInt(ratio)
+    const parts = typeof ratio === "string" ? parseAsciiDecimal(ratio) : [toBigInt(ratio), 0] as const
+    if (parts === undefined) throw new TypeError("Expected an ASCII decimal weight")
+    const [weight, scale] = parts
     if (weight < 0n) throw new RangeError("Allocation weights must be nonnegative")
-    totalWeight += weight
     weights.push(weight)
+    scales.push(scale)
+    maxScale = Math.max(maxScale, scale)
+  }
+
+  // Put all weights on the same decimal scale before allocating whole yen.
+  let totalWeight = 0n
+  for (const [index, weight] of weights.entries()) {
+    const scaleDifference = maxScale - scales[index]
+    const scaledWeight = scaleDifference > 0 && weight !== 0n ? weight * 10n ** BigInt(scaleDifference) : weight
+    weights[index] = scaledWeight
+    totalWeight += scaledWeight
   }
   if (totalWeight === 0n) throw new RangeError("Allocation requires a positive total weight")
 

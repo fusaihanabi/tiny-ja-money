@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- Added exact decimal string weights to `allocateAmount` and exported `AllocationWeight`.
+- Added decimal weight input to the live demo and updated the README examples.
+
 ## 0.2.1 (unreleased)
 
 - Added weighted allocation to the live demo with comma-separated integer weights.

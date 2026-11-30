@@ -14,21 +14,21 @@ npm install tiny-ja-money
 
 名前付き ESM エクスポートと TypeScript 型定義を提供します。BigInt をサポートする ES2020 対応ブラウザと Node.js で利用でき、ランタイム依存はありません。
 
-ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.2.1.tgz` を利用側のプロジェクトにインストールします。
+ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.3.0.tgz` を利用側のプロジェクトにインストールします。
 
 ### CDN からブラウザで使う
 
-`0.2.1` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
+`0.3.0` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
 
 ```html
 <script type="module">
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.2.1/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.3.0/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円"))) // "35,000円"
 </script>
 ```
 
-jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.2.1/dist/index.js` を指定します。
+jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.3.0/dist/index.js` を指定します。
 
 ## 使用例
 
@@ -58,8 +58,8 @@ calculateTaxBreakdown(10, "0.1", { basis: "gross", rounding: "floor" })
 splitAmount(1000, 3, { maxCount: 1000 }) // [334n, 333n, 333n]
 allocateAmount(1000, [1, 2, 3]) // [167n, 333n, 500n]
 
-// 12.5 : 37.5 : 50 は 1 : 3 : 4 に換算できます
-allocateAmount(1000, [1, 3, 4]) // [125n, 375n, 500n]
+allocateAmount(1000, ["12.5", "37.5", "50"]) // [125n, 375n, 500n]
+allocateAmount(1000, [1, "0.5", "2.50"]) // [250n, 125n, 625n]
 ```
 
 ## 精度と入力規則
@@ -68,11 +68,11 @@ allocateAmount(1000, [1, 3, 4]) // [125n, 375n, 500n]
 - 既定で厳密に解析します。全角数字、円記号、漢数字、単位による表記、負数を扱います。`{ trim: true }` で文字列の前後の空白を許容できます。文法と失敗理由は [解析 API](API.md#parsing) に記載しています。
 - `formatYen` はすべての桁を保持します。`formatJapaneseAmount` は絶対値が `10^16` 円未満の金額を万・億・兆で表します。区切りと記号を固定し、実行環境のロケールによる表記の変化を避けています。
 - 税率・割引率は `"0.1"` のような十進文字列か `{ numerator: 1n, denominator: 10n }` のような整数の分数で指定します。丸め方式の指定は必須です。税額は、渡された率・金額・丸め方式に従って計算します。[端数処理と算式](API.md#arithmetic-tax-and-discounts)
-- 均等分割では先頭から余りを配り、比率按分では余りの大きい順に配ります。同順位は入力順です。負の金額でも配分後の合計は元の金額に一致します。分割数をユーザーから受け取る場合は、`splitAmount` の `maxCount` で上限を指定できます。
+- 均等分割では先頭から余りを配り、比率按分では余りの大きい順に配ります。同順位は入力順です。負の金額でも配分後の合計は元の金額に一致します。比率按分の小数の重みは文字列で渡します。分割数をユーザーから受け取る場合は、`splitAmount` の `maxCount` で上限を指定できます。
 
 ## ライブデモ
 
-[ライブデモ](https://fusaihanabi.github.io/tiny-ja-money/)では、解析、単位表記、税額計算、均等分割、比率按分を試せます。「比率按分」を選び、`1,2,3` のように重みを入力してください。GitHub Pages の公開元は `/docs` です。ライブラリと同じソースから生成した ESM を読み込みます。
+[ライブデモ](https://fusaihanabi.github.io/tiny-ja-money/)では、解析、単位表記、税額計算、均等分割、比率按分を試せます。「比率按分」を選び、`12.5,37.5,50` のように重みを入力してください。GitHub Pages の公開元は `/docs` です。ライブラリと同じソースから生成した ESM を読み込みます。
 
 手元でデモを起動する場合は、次のコマンドを実行します。
 
