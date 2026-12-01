@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 (unreleased)
+
+- Added the tax and tax-inclusive total after a discount to the demo when the input amount is tax-exclusive.
+- Added a README example that combines the discount and tax breakdown APIs.
+
 ## 0.4.0 (unreleased)
 
 - Added `calculateDiscountBreakdown` and `DiscountBreakdown` for the original amount, rounded discount, and final amount.

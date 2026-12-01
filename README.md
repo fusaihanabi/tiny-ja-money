@@ -14,21 +14,21 @@ npm install tiny-ja-money
 
 The package supplies named ESM exports and TypeScript declarations for BigInt-capable browser and Node.js runtimes. It targets ES2020 and has zero runtime dependencies.
 
-To build from source, run `npm ci`, `npm run build`, and `npm pack` in this checkout. Install the resulting `tiny-ja-money-0.4.0.tgz` in the consuming project.
+To build from source, run `npm ci`, `npm run build`, and `npm pack` in this checkout. Install the resulting `tiny-ja-money-0.4.1.tgz` in the consuming project.
 
 ### Browser ESM via CDN
 
-Once `0.4.0` is on npm, import its ESM entry point from a `<script type="module">`. Pin the published version you want to load.
+Once `0.4.1` is on npm, import its ESM entry point from a `<script type="module">`. Pin the published version you want to load.
 
 ```html
 <script type="module">
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.4.0/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.4.1/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円"))) // "35,000円"
 </script>
 ```
 
-The equivalent jsDelivr URL is `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.4.0/dist/index.js`.
+The equivalent jsDelivr URL is `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.4.1/dist/index.js`.
 
 ## Usage
 
@@ -64,6 +64,25 @@ allocateAmount(1000, ["12.5", "37.5", "50"]) // [125n, 375n, 500n]
 allocateAmount(1000, [1, "0.5", "2.50"]) // [250n, 125n, 625n]
 ```
 
+### Calculate the tax-inclusive total after a discount
+
+Start with a tax-exclusive amount. Apply the discount, then pass the discounted amount to `calculateTaxBreakdown` with `basis: "net"`.
+
+```ts
+import { calculateDiscountBreakdown, calculateTaxBreakdown } from "tiny-ja-money"
+
+const discount = calculateDiscountBreakdown(999, "0.1", { rounding: "floor" })
+const total = calculateTaxBreakdown(discount.discounted, "0.1", {
+  basis: "net",
+  rounding: "floor",
+})
+
+discount.discount // 99n
+total.net         // 900n
+total.tax         // 90n
+total.gross       // 990n
+```
+
 ## Precision and validation
 
 - Amounts are whole yen. Money functions accept `bigint` and safe integer `number` inputs, and calculations return `bigint`. Parse large values from text or supply a `bigint` directly. Use `toSafeYenNumber` for checked conversion to `number` and `.toString()` to store an amount as a JSON string.
@@ -77,6 +96,8 @@ allocateAmount(1000, [1, "0.5", "2.50"]) // [250n, 125n, 625n]
 Try parsing, Japanese notation, tax and discount calculations, equal splitting, and weighted allocation in the [live demo](https://fusaihanabi.github.io/tiny-ja-money/). Select 比率按分 (weighted allocation) and enter weights such as `12.5,37.5,50`. GitHub Pages serves `/docs`, which contains the ESM modules built from the library source.
 
 In the tax and discount rate fields, enter `10%`, `１０％`, or `0.1` to try the same rate. In code, pass the decimal string `"0.1"` to `calculateTaxBreakdown` or `calculateDiscountBreakdown`.
+
+Select 税抜 (tax-exclusive) in the tax calculator to see the tax and tax-inclusive total after discount in the discount calculator. The estimate uses the tax rate and rounding selected in the tax calculator.
 
 To serve the demo from your checkout:
 

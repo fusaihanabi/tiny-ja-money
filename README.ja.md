@@ -14,21 +14,21 @@ npm install tiny-ja-money
 
 名前付き ESM エクスポートと TypeScript 型定義を提供します。BigInt をサポートする ES2020 対応ブラウザと Node.js で利用でき、ランタイム依存はありません。
 
-ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.4.0.tgz` を利用側のプロジェクトにインストールします。
+ソースから使う場合は、このディレクトリで `npm ci`、`npm run build`、`npm pack` を実行し、生成された `tiny-ja-money-0.4.1.tgz` を利用側のプロジェクトにインストールします。
 
 ### CDN からブラウザで使う
 
-`0.4.0` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
+`0.4.1` の npm 公開後は、`<script type="module">` から ESM を直接読み込めます。URL には利用する公開版のバージョンを指定します。
 
 ```html
 <script type="module">
-  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.4.0/dist/index.js"
+  import { parseYen, formatYen } from "https://unpkg.com/tiny-ja-money@0.4.1/dist/index.js"
 
   console.log(formatYen(parseYen("三万五千円"))) // "35,000円"
 </script>
 ```
 
-jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.4.0/dist/index.js` を指定します。
+jsDelivr から読み込む場合は `https://cdn.jsdelivr.net/npm/tiny-ja-money@0.4.1/dist/index.js` を指定します。
 
 ## 使用例
 
@@ -65,6 +65,25 @@ allocateAmount(1000, ["12.5", "37.5", "50"]) // [125n, 375n, 500n]
 allocateAmount(1000, [1, "0.5", "2.50"]) // [250n, 125n, 625n]
 ```
 
+### 割引後の税込額を求める
+
+税抜金額に割引を適用し、割引後の金額を `basis: "net"` で `calculateTaxBreakdown` に渡します。
+
+```ts
+import { calculateDiscountBreakdown, calculateTaxBreakdown } from "tiny-ja-money"
+
+const discount = calculateDiscountBreakdown(999, "0.1", { rounding: "floor" })
+const total = calculateTaxBreakdown(discount.discounted, "0.1", {
+  basis: "net",
+  rounding: "floor",
+})
+
+discount.discount // 99n
+total.net         // 900n
+total.tax         // 90n
+total.gross       // 990n
+```
+
 ## 精度と入力規則
 
 - 金額の単位は整数の円です。`bigint` と安全な整数の `number` を受け付け、計算結果は常に `bigint` を返します。安全な整数範囲を超える金額には、文字列を `parseYen` で解析するか `bigint` を直接渡します。`number` に戻す場合は `toSafeYenNumber`、JSON に保存する場合は `.toString()` を使えます。
@@ -78,6 +97,8 @@ allocateAmount(1000, [1, "0.5", "2.50"]) // [250n, 125n, 625n]
 [ライブデモ](https://fusaihanabi.github.io/tiny-ja-money/)では、解析、単位表記、税額・割引計算、均等分割、比率按分を試せます。「比率按分」を選び、`12.5,37.5,50` のように重みを入力してください。GitHub Pages の公開元は `/docs` です。ライブラリと同じソースから生成した ESM を読み込みます。
 
 税率欄と割引率欄では、`10%`、`１０％`、`0.1` のいずれでも同じ率を試せます。コードで `calculateTaxBreakdown` や `calculateDiscountBreakdown` を呼ぶ場合は、十進文字列の `"0.1"` を渡します。
+
+税額計算欄で入力金額の区分を「税抜」にすると、割引計算欄に割引後の税額と税込額が表示されます。税率と税額の丸めは、税額計算欄の設定を使います。
 
 手元でデモを起動する場合は、次のコマンドを実行します。
 

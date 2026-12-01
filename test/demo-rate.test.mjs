@@ -43,3 +43,19 @@ test("passes alternate rate inputs to the discount breakdown used by the demo", 
     assert.throws(() => calculateDiscountBreakdown(999, parseRateInput(input), options), RangeError, JSON.stringify(input))
   }
 })
+
+test("uses the discounted amount as the tax base and rounds discount and tax separately", () => {
+  const discountRate = parseRateInput("１０％")
+  const taxRate = parseRateInput("10%")
+  for (const [rounding, discountAmount, discounted, tax, gross] of [
+    ["floor", 99n, 900n, 90n, 990n],
+    ["ceil", 100n, 899n, 89n, 988n],
+  ]) {
+    const discount = calculateDiscountBreakdown(999, discountRate, { rounding })
+    assert.equal(discount.discount, discountAmount)
+    assert.deepEqual(calculateTaxBreakdown(discount.discounted, taxRate, options), { net: discounted, tax, gross })
+  }
+  const discount = calculateDiscountBreakdown(999, discountRate, { rounding: "floor" })
+  assert.deepEqual(calculateTaxBreakdown(discount.discounted, parseRateInput("8.25%"), { ...options, rounding: "ceil" }),
+    { net: 900n, tax: 75n, gross: 975n })
+})

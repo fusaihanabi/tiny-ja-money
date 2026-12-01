@@ -47,11 +47,14 @@ function renderNotation(amount) {
   byId("kanji").textContent = kanji
 }
 
-function renderTax(amount) {
+function renderTax(amount, discountedAmount) {
   const inclusive = basisInput.value === "gross"
   byId("tax-result-label").textContent = inclusive ? "税抜金額" : "税込金額"
+  byId("discount-tax-hint").hidden = !inclusive
   let tax = "—"
   let total = "—"
+  let discountedTax = "—"
+  let discountedGross = "—"
   let message = ""
   if (amount !== undefined) {
     const options = { basis: inclusive ? "gross" : "net", rounding: roundingInput.value }
@@ -60,6 +63,11 @@ function renderTax(amount) {
       const breakdown = calculateTaxBreakdown(amount, rate, options)
       tax = formatYen(breakdown.tax)
       total = formatYen(inclusive ? breakdown.net : breakdown.gross)
+      if (!inclusive && discountedAmount !== undefined) {
+        const discountedBreakdown = calculateTaxBreakdown(discountedAmount, rate, options)
+        discountedTax = formatYen(discountedBreakdown.tax)
+        discountedGross = formatYen(discountedBreakdown.gross)
+      }
     } catch (error) {
       if (!(error instanceof TypeError || error instanceof RangeError)) throw error
       message = "税率は 10% や 0.1 のように、0 以上の値を入力してください。"
@@ -67,6 +75,8 @@ function renderTax(amount) {
   }
   byId("tax").textContent = tax
   byId("tax-total").textContent = total
+  byId("discount-tax").textContent = discountedTax
+  byId("discount-gross").textContent = discountedGross
   showError("tax-error", message, rateInput)
 }
 
@@ -74,15 +84,17 @@ function renderDiscount(amount) {
   let original = "—"
   let discount = "—"
   let discounted = "—"
+  let discountedAmount
   let message = ""
   if (amount !== undefined) {
     const options = { rounding: discountRoundingInput.value }
     try {
       const rate = parseRateInput(discountRateInput.value)
       const breakdown = calculateDiscountBreakdown(amount, rate, options)
+      discountedAmount = breakdown.discounted
       original = formatYen(breakdown.original)
       discount = formatYen(breakdown.discount)
-      discounted = formatYen(breakdown.discounted)
+      discounted = formatYen(discountedAmount)
     } catch (error) {
       if (!(error instanceof TypeError || error instanceof RangeError)) throw error
       message = "割引率は 10% や 0.1 のように、0% から 100% までの値を入力してください。"
@@ -92,6 +104,7 @@ function renderDiscount(amount) {
   byId("discount-amount").textContent = discount
   byId("discount-total").textContent = discounted
   showError("discount-error", message, discountRateInput)
+  return discountedAmount
 }
 
 function renderSplit(amount) {
@@ -151,8 +164,8 @@ function render() {
   const message = result.ok ? "" : result.reason === "empty" ? "金額を入力してください。" : "12,800円 や 1万2800円 のように入力してください。"
   showError("amount-error", message, amountInput)
   renderNotation(amount)
-  renderTax(amount)
-  renderDiscount(amount)
+  const discountedAmount = renderDiscount(amount)
+  renderTax(amount, discountedAmount)
   renderSplit(amount)
 }
 
